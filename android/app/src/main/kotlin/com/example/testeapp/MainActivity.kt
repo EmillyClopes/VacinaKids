@@ -1,4 +1,4 @@
-package com.example.testeapp
+package com.example.VacinaKids
 
 import io.flutter.embedding.android.FlutterActivity
 

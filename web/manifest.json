@@ -1,6 +1,6 @@
 {
-    "name": "testeapp",
-    "short_name": "testeapp",
+    "name": "VacinaKids",
+    "short_name": "VacinaKids",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
