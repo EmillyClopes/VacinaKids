@@ -36,6 +36,7 @@ class VacinasService {
   Future<void> registrarAplicacao({
     required String criancaId,
     required String vacinaId,
+    required String nomeVacina,
     required int dose,
     required String dataAplicacaoIso,
   }) async {
@@ -46,6 +47,20 @@ class VacinasService {
       'data_aplicacao': dataAplicacaoIso,
       'aplicada': true,
     });
+  }
+
+  Future<Map<String, dynamic>?> getProximaDose({
+  required String nomeVacina,
+  required int doseAtual,
+  }) async {
+    final res = await _supabase
+        .from('vacinas')
+        .select()
+        .eq('nome', nomeVacina)
+        .eq('dose', doseAtual + 1)
+        .maybeSingle();
+
+    return res;
   }
 
 Future<void> updateDataAplicacao(String aplicacaoId, String dataAplicacaoIso) async {

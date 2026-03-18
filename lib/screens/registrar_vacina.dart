@@ -83,14 +83,36 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
       await _vacinasService.registrarAplicacao(
         criancaId: widget.criancaId,
         vacinaId: widget.vacina['id'],
+        nomeVacina: widget.vacina['nome'],
         dose: widget.vacina['dose'],
         dataAplicacaoIso: dataIso,
       );
 
+      final proxima = await _vacinasService.getProximaDose(
+      nomeVacina: widget.vacina['nome'],
+      doseAtual: widget.vacina['dose'],
+    );
+
+    if (proxima != null) {
+      final idadeAtual = widget.vacina['idade_meses'] as int;
+      final idadeProxima = proxima['idade_meses'] as int;
+
+      final meses = calcularIntervaloMinimoMeses(
+        idadeAtual,
+        idadeProxima,
+      );
+
+      final dias = meses * 30;
+
+      _mostrarDialogoProximaDose(dias);
+    } else {
+      _mostrarDialogoFinalizado();
+    }
+
       if (mounted) {
         SnackBarUtils.show(context, 'Vacina registrada com sucesso!', erro: false);
-        Navigator.pop(context, true);
       }
+
     } catch (e) {
       String mensagem = 'Erro ao registrar vacina';
       if (e.toString().contains('duplicate')) {
@@ -227,4 +249,52 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
       ),
     );
   }
+  int calcularIntervaloMinimoMeses(
+  int idadeAtual,
+  int idadeProxima,
+) {
+  return (idadeProxima - idadeAtual).clamp(0, 999);
+}
+
+void _mostrarDialogoProximaDose(int dias) {
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text("Próxima dose"),
+      content: Text(
+        "A próxima dose é recomendada após aproximadamente $dias dias.\n\nProcure um profissional de saúde para agendamento.",
+      ),
+      actions: [
+        TextButton(
+        onPressed: () {
+          Navigator.pop(context);
+          Navigator.pop(context, true);
+        },
+        child: const Text("OK"),
+      ),
+      ],
+    ),
+  );
+}
+
+void _mostrarDialogoFinalizado() {
+  showDialog(
+    context: context,
+    builder: (_) => AlertDialog(
+      title: const Text("Esquema completo"),
+      content: const Text(
+        "Todas as doses desta vacina foram concluídas.",
+      ),
+      actions: [
+        TextButton(
+        onPressed: () {
+          Navigator.pop(context);
+          Navigator.pop(context, true);
+        },
+        child: const Text("OK"),
+      ),
+      ],
+    ),
+  );
+}
 }
