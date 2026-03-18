@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
-import '../services/autch_service.dart';
+import '../services/criancas_service.dart';
+import '../utils/date_utils.dart' as meu;
+import '../utils/snackbar_utils.dart';
+import '../widgets/date_formatter.dart';
 
 class AddChildScreen extends StatefulWidget {
   final String usuarioId;
@@ -15,7 +16,7 @@ class AddChildScreen extends StatefulWidget {
 class _AddChildScreenState extends State<AddChildScreen> {
   final _nomeController = TextEditingController();
   final _dataController = TextEditingController();
-  final _authService = AuthService();
+  final _criancasService = CriancasService();
   bool _carregando = false;
 
   @override
@@ -27,39 +28,38 @@ class _AddChildScreenState extends State<AddChildScreen> {
 
   Future<void> _salvar() async {
     if (_nomeController.text.isEmpty || _dataController.text.isEmpty) {
-      _mostrarMensagem('Preencha todos os campos');
+      SnackBarUtils.showError(context, 'Preencha todos os campos');
+      return;
+    }
+
+    if (!meu.DateUtils.isValidDate(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento inválida');
+      return;
+    }
+
+    if (!meu.DateUtils.isNotFuture(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento não pode ser futura');
       return;
     }
 
     setState(() => _carregando = true);
 
     try {
-      await _authService.supabase.from('criancas').insert({
-        'usuario_id': widget.usuarioId,
-        'nome': _nomeController.text.trim(),
-        'data_nascimento': _dataController.text.trim(),
-        'created_at': DateTime.now().toIso8601String(),
-      });
+      await _criancasService.addCrianca(
+        usuarioId: widget.usuarioId,
+        nome: _nomeController.text.trim(),
+        dataNascimento: _dataController.text.trim(),
+      );
 
       if (mounted) {
-        _mostrarMensagem('Criança cadastrada!', erro: false);
+        SnackBarUtils.show(context, 'Criança cadastrada!', erro: false);
         Navigator.pop(context);
       }
     } catch (e) {
-      print('Erro: $e');
-      _mostrarMensagem('Erro ao cadastrar');
+      SnackBarUtils.showError(context, 'Erro ao cadastrar');
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _mostrarMensagem(String texto, {bool erro = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        backgroundColor: erro ? Colors.red : Colors.green,
-      ),
-    );
   }
 
   @override
@@ -83,57 +83,43 @@ class _AddChildScreenState extends State<AddChildScreen> {
               ),
             ),
             const SizedBox(height: 20),
+            // NO FORMULÁRIO:
             TextFormField(
               controller: _dataController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration( 
                 labelText: 'Data de nascimento',
                 hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.calendar_today),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.red),
+                ),
+                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
+                labelStyle: const TextStyle(color: Colors.blue),
+                hintStyle: TextStyle(color: Colors.grey.shade400),
               ),
               keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(8),
-                TextInputFormatter.withFunction((oldValue, newValue) {
-                  String text = newValue.text;
-                  String newText = '';
-                  
-                  for (int i = 0; i < text.length; i++) {
-                    if (i == 2 || i == 4) newText += '/';
-                    newText += text[i];
-                  }
-                  
-                  return newValue.copyWith(
-                    text: newText,
-                    selection: TextSelection.collapsed(offset: newText.length),
-                  );
-                }),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Por favor, insira a data de nascimento';
-                }
-                if (value.length < 10) {
-                  return 'Data incompleta';
-                }
-                return null;
-              },
+              inputFormatters: [DateInputFormatter()],
             ),
-            const SizedBox(height: 30),
-            _carregando
-                ? const CircularProgressIndicator()
-                : ElevatedButton(
-                    onPressed: _salvar,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    child: const Text(
-                      'SALVAR',
-                      style: TextStyle(fontSize: 18, color: Colors.white),
-                    ),
-                  ),
+            const SizedBox(height: 20),
+            ElevatedButton(
+              onPressed: _carregando ? null : _salvar,
+              child: _carregando
+                  ? const CircularProgressIndicator(color: Colors.white)
+                  : const Text('Salvar'),
+            ),
           ],
         ),
       ),

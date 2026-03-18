@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import '../services/autch_service.dart';
-import '../screens/registrar_vacina.dart';
+import '../services/vacinas_service.dart';
+import '../utils/date_utils.dart' as app_date;
+import 'registrar_vacina.dart';
 
 class VacinaDetalhesScreen extends StatefulWidget {
   final Map<String, dynamic> vacina;
@@ -19,7 +20,7 @@ class VacinaDetalhesScreen extends StatefulWidget {
 }
 
 class _VacinaDetalhesScreenState extends State<VacinaDetalhesScreen> {
-  final _authService = AuthService();
+  final _vacinasService = VacinasService();
   Map<String, dynamic>? _dadosVacina;
 
   @override
@@ -30,32 +31,10 @@ class _VacinaDetalhesScreenState extends State<VacinaDetalhesScreen> {
 
   Future<void> _carregarDetalhes() async {
     try {
-      // Buscar dados completos da vacina (incluindo descrição)
-      final dados = await _authService.supabase
-          .from('vacinas')
-          .select()
-          .eq('id', widget.vacina['id'])
-          .single();
-      
-      setState(() {
-        _dadosVacina = dados;
-      });
+      _dadosVacina = await _vacinasService.getVacinaById(widget.vacina['id']);
+      setState(() {});
     } catch (e) {
-      print('Erro ao carregar detalhes: $e');
-    }
-  }
-
-  String _formatarIdade(int meses) {
-    if (meses < 12) {
-      return '$meses ${meses == 1 ? 'mês' : 'meses'}';
-    } else {
-      int anos = meses ~/ 12;
-      int restoMeses = meses % 12;
-      if (restoMeses == 0) {
-        return '$anos ${anos == 1 ? 'ano' : 'anos'}';
-      } else {
-        return '$anos ${anos == 1 ? 'ano' : 'anos'} e $restoMeses ${restoMeses == 1 ? 'mês' : 'meses'}';
-      }
+      // mantém widget.vacina como fallback
     }
   }
 
@@ -145,7 +124,7 @@ class _VacinaDetalhesScreenState extends State<VacinaDetalhesScreen> {
                     // Informações detalhadas
                     _buildInfoSection(
                       'Idade recomendada',
-                      _formatarIdade(vacina['idade_meses'] ?? 0),
+                      app_date.DateUtils.formatAgeMonths(vacina['idade_meses'] ?? 0),
                       Icons.timer,
                     ),
                     

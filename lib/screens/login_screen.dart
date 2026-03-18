@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:VacinaKids/screens/dashboard_screen.dart';
-import '../services/autch_service.dart';
+import '../services/auth_service.dart';
+import '../utils/snackbar_utils.dart';
+import 'dashboard_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -25,7 +26,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   Future<void> _login() async {
     if (_emailController.text.isEmpty || _senhaController.text.isEmpty) {
-      _mostrarMensagem('Preencha todos os campos');
+      SnackBarUtils.showError(context, 'Preencha todos os campos');
       return;
     }
 
@@ -38,29 +39,17 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
       if (mounted) {
-        _mostrarMensagem('Login bem-sucedido!', erro: false);
-        
-        // Navegar para o Dashboard
+        SnackBarUtils.show(context, 'Login bem-sucedido!', erro: false);
         Navigator.pushReplacement(
           context,
           MaterialPageRoute(builder: (context) => const DashboardScreen()),
         );
       }
     } catch (e) {
-      _mostrarMensagem('E-mail ou senha inválidos');
+      SnackBarUtils.showError(context, 'E-mail ou senha inválidos');
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _mostrarMensagem(String texto, {bool erro = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        backgroundColor: erro ? Colors.red : Colors.green,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -72,7 +61,6 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              // Logo e título
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -104,7 +92,6 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 40),
               
-              // Card com os campos
               Card(
                 elevation: 2,
                 shape: RoundedRectangleBorder(
@@ -114,7 +101,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   padding: const EdgeInsets.all(20),
                   child: Column(
                     children: [
-                      // Email
                       TextField(
                         controller: _emailController,
                         decoration: InputDecoration(
@@ -123,13 +109,22 @@ class _LoginScreenState extends State<LoginScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.blue, width: 2),
+                          ),
                           prefixIcon: const Icon(Icons.email, color: Colors.blue),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
                         ),
                         keyboardType: TextInputType.emailAddress,
                       ),
                       const SizedBox(height: 16),
                       
-                      // Senha
                       TextField(
                         controller: _senhaController,
                         obscureText: true,
@@ -138,7 +133,17 @@ class _LoginScreenState extends State<LoginScreen> {
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide(color: Colors.grey.shade300),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: const BorderSide(color: Colors.blue, width: 2),
+                          ),
                           prefixIcon: const Icon(Icons.lock, color: Colors.blue),
+                          filled: true,
+                          fillColor: Colors.grey.shade50,
                         ),
                       ),
                     ],
@@ -148,7 +153,6 @@ class _LoginScreenState extends State<LoginScreen> {
               
               const SizedBox(height: 24),
               
-              // Botão login
               _carregando
                   ? const CircularProgressIndicator()
                   : ElevatedButton(
@@ -168,7 +172,6 @@ class _LoginScreenState extends State<LoginScreen> {
               
               const SizedBox(height: 16),
               
-              // Link para cadastro
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [

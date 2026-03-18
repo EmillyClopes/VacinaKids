@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
-import '../services/autch_service.dart';
+import '../services/criancas_service.dart';
+import '../utils/date_utils.dart' as meu;
+import '../utils/snackbar_utils.dart';
+import '../widgets/date_formatter.dart';
 
 class EditChildScreen extends StatefulWidget {
   final String criancaId;
@@ -20,7 +23,7 @@ class EditChildScreen extends StatefulWidget {
 class _EditChildScreenState extends State<EditChildScreen> {
   final _nomeController = TextEditingController();
   final _dataController = TextEditingController();
-  final _authService = AuthService();
+  final _criancasService = CriancasService();
   bool _carregando = false;
 
   @override
@@ -39,40 +42,36 @@ class _EditChildScreenState extends State<EditChildScreen> {
 
   Future<void> _salvar() async {
     if (_nomeController.text.isEmpty || _dataController.text.isEmpty) {
-      _mostrarMensagem('Preencha todos os campos');
+      SnackBarUtils.showError(context, 'Preencha todos os campos');
+      return;
+    }
+    if (!meu.DateUtils.isValidDate(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento inválida');
+      return;
+    }
+    if (!meu.DateUtils.isNotFuture(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento não pode ser futura');
       return;
     }
 
     setState(() => _carregando = true);
 
     try {
-      await _authService.supabase
-          .from('criancas')
-          .update({
-            'nome': _nomeController.text.trim(),
-            'data_nascimento': _dataController.text.trim(),
-          })
-          .eq('id', widget.criancaId);
+      await _criancasService.updateCrianca(
+        widget.criancaId,
+        nome: _nomeController.text.trim(),
+        dataNascimento: _dataController.text.trim(),
+      );
 
       if (mounted) {
-        _mostrarMensagem('Criança atualizada!', erro: false);
+        SnackBarUtils.show(context, 'Criança atualizada!', erro: false);
         Navigator.pop(context, true);
       }
     } catch (e) {
-      print('Erro: $e');
-      _mostrarMensagem('Erro ao atualizar');
+      SnackBarUtils.showError(context, 'Erro ao atualizar');
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _mostrarMensagem(String texto, {bool erro = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        backgroundColor: erro ? Colors.red : Colors.green,
-      ),
-    );
   }
 
   @override
@@ -96,14 +95,28 @@ class _EditChildScreenState extends State<EditChildScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            TextField(
+            TextFormField(
               controller: _dataController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Data de nascimento',
                 hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.calendar_today),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
               ),
+              keyboardType: TextInputType.number,
+              inputFormatters: [DateInputFormatter()],
             ),
             const SizedBox(height: 30),
             _carregando

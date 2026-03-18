@@ -1,17 +1,19 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../services/autch_service.dart';
+import '../services/vacinas_service.dart';
+import '../utils/date_utils.dart' as meu;
+import '../utils/snackbar_utils.dart';
+import '../widgets/date_formatter.dart';
 
 class RegistrarVacinaScreen extends StatefulWidget {
   final String criancaId;
   final Map<String, dynamic> vacina;
-  final String dataNascimentoCrianca; // 👈 Adicione este parâmetro
+  final String dataNascimentoCrianca;
   
   const RegistrarVacinaScreen({
     super.key,
     required this.criancaId,
     required this.vacina,
-    required this.dataNascimentoCrianca, // 👈 Obrigatório
+    required this.dataNascimentoCrianca,
   });
 
   @override
@@ -19,7 +21,7 @@ class RegistrarVacinaScreen extends StatefulWidget {
 }
 
 class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
-  final _authService = AuthService();
+  final _vacinasService = VacinasService();
   final _dataController = TextEditingController();
   bool _carregando = false;
   String? _erroData;
@@ -27,7 +29,6 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
   @override
   void initState() {
     super.initState();
-    // Pré-preenche com a data atual
     final hoje = DateTime.now();
     _dataController.text = 
         '${hoje.day.toString().padLeft(2, '0')}/'
@@ -41,155 +42,64 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
     super.dispose();
   }
 
-  // Função para validar a data
   bool _validarData() {
     String texto = _dataController.text;
     
-    // Verificar se tem 10 caracteres (DD/MM/AAAA)
-    if (texto.length != 10) {
-      setState(() => _erroData = 'Data incompleta');
-      return false;
-    }
-
-    try {
-      // Separar dia, mês e ano
-      List<String> partes = texto.split('/');
-      if (partes.length != 3) {
-        setState(() => _erroData = 'Formato inválido. Use DD/MM/AAAA');
-        return false;
-      }
-
-      int dia = int.parse(partes[0]);
-      int mes = int.parse(partes[1]);
-      int ano = int.parse(partes[2]);
-
-      // Validar ranges básicos
-      if (ano < 1900 || ano > DateTime.now().year) {
-        setState(() => _erroData = 'Ano inválido');
-        return false;
-      }
-
-      if (mes < 1 || mes > 12) {
-        setState(() => _erroData = 'Mês inválido');
-        return false;
-      }
-
-      // Validar dias por mês
-      int diasNoMes = _diasNoMes(mes, ano);
-      if (dia < 1 || dia > diasNoMes) {
-        setState(() => _erroData = 'Dia inválido para este mês');
-        return false;
-      }
-
-      // Criar objeto DateTime para comparar
-      DateTime dataAplicacao = DateTime(ano, mes, dia);
-      DateTime hoje = DateTime.now();
-      
-      // Não pode ser no futuro
-      if (dataAplicacao.isAfter(hoje)) {
-        setState(() => _erroData = 'Data não pode ser no futuro');
-        return false;
-      }
-
-      // Validar se a data é anterior ao nascimento da criança
-      List<String> nascParts = widget.dataNascimentoCrianca.split('/');
-      DateTime dataNascimento = DateTime(
-        int.parse(nascParts[2]),
-        int.parse(nascParts[1]),
-        int.parse(nascParts[0])
-      );
-
-      if (dataAplicacao.isBefore(dataNascimento)) {
-        setState(() => _erroData = 'Data anterior ao nascimento da criança');
-        return false;
-      }
-
-      // Calcular idade na data da aplicação
-      int idadeMeses = (dataAplicacao.year - dataNascimento.year) * 12 +
-                       (dataAplicacao.month - dataNascimento.month);
-      
-      if (dataAplicacao.day < dataNascimento.day) {
-        idadeMeses--;
-      }
-
-      // Validar se a idade é compatível com a vacina
-      int idadeRecomendada = widget.vacina['idade_meses'];
-      if (idadeMeses < idadeRecomendada - 1) { // Tolerância de 1 mês para menos
-        setState(() => _erroData = 
-            'Idade mínima para esta vacina é ${idadeRecomendada} meses');
-        return false;
-      }
-
-      // Se passou por todas as validações
-      setState(() => _erroData = null);
-      return true;
-
-    } catch (e) {
+    if (!meu.DateUtils.isValidDate(texto)) {
       setState(() => _erroData = 'Data inválida');
       return false;
     }
-  }
-
-  int _diasNoMes(int mes, int ano) {
-    if (mes == 2) {
-      // Verificar ano bissexto
-      if ((ano % 4 == 0 && ano % 100 != 0) || ano % 400 == 0) {
-        return 29;
-      }
-      return 28;
+    
+    if (!meu.DateUtils.isNotFuture(texto)) {
+      setState(() => _erroData = 'Data não pode ser no futuro');
+      return false;
     }
-    if ([4, 6, 9, 11].contains(mes)) return 30;
-    return 31;
+    
+    if (!meu.DateUtils.isAfterBirth(texto, widget.dataNascimentoCrianca)) {
+      setState(() => _erroData = 'Data anterior ao nascimento');
+      return false;
+    }
+    
+    int idadeMeses = meu.DateUtils.calculateAgeInMonths(widget.dataNascimentoCrianca);
+    int idadeRecomendada = widget.vacina['idade_meses'];
+    
+    if (idadeMeses < idadeRecomendada - 1) {
+      setState(() => _erroData = 
+          'Idade mínima é ${meu.DateUtils.formatAgeMonths(idadeRecomendada)}');
+      return false;
+    }
+    
+    setState(() => _erroData = null);
+    return true;
   }
 
   Future<void> _registrar() async {
-    if (!_validarData()) {
-      return;
-    }
+    if (!_validarData()) return;
 
     setState(() => _carregando = true);
 
     try {
-      // Converte DD/MM/AAAA para YYYY-MM-DD
-      List<String> partes = _dataController.text.split('/');
-      String dataFormatada = 
-          '${partes[2]}-${partes[1].padLeft(2, '0')}-${partes[0].padLeft(2, '0')}';
-
-      // Registrar aplicação
-      await _authService.supabase.from('vacinas_aplicadas').insert({
-        'crianca_id': widget.criancaId,
-        'vacina_id': widget.vacina['id'],
-        'dose': widget.vacina['dose'],
-        'data_aplicacao': dataFormatada,
-        'aplicada': true,
-      });
+      final dataIso = meu.DateUtils.toIsoFormat(_dataController.text);
+      await _vacinasService.registrarAplicacao(
+        criancaId: widget.criancaId,
+        vacinaId: widget.vacina['id'],
+        dose: widget.vacina['dose'],
+        dataAplicacaoIso: dataIso,
+      );
 
       if (mounted) {
-        _mostrarMensagem('Vacina registrada com sucesso!', erro: false);
+        SnackBarUtils.show(context, 'Vacina registrada com sucesso!', erro: false);
         Navigator.pop(context, true);
       }
     } catch (e) {
-      print('❌ Erro ao registrar: $e');
-      
       String mensagem = 'Erro ao registrar vacina';
       if (e.toString().contains('duplicate')) {
         mensagem = 'Esta dose já foi registrada!';
       }
-      
-      if (mounted) _mostrarMensagem(mensagem);
+      if (mounted) SnackBarUtils.showError(context, mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _mostrarMensagem(String texto, {bool erro = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        backgroundColor: erro ? Colors.red : Colors.green,
-        behavior: SnackBarBehavior.floating,
-      ),
-    );
   }
 
   @override
@@ -261,41 +171,37 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
             ),
             const SizedBox(height: 8),
             
-            // Campo de data com máscara e validação
             TextFormField(
               controller: _dataController,
               decoration: InputDecoration(
                 labelText: 'DD/MM/AAAA',
+                hintText: 'DD/MM/AAAA',
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(12),
                 ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.red),
+                ),
                 prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
-                hintText: 'DD/MM/AAAA',
+                filled: true,
+                fillColor: Colors.grey.shade50,
+                labelStyle: const TextStyle(color: Colors.blue),
+                hintStyle: TextStyle(color: Colors.grey.shade400),
                 errorText: _erroData,
                 errorStyle: const TextStyle(color: Colors.red),
               ),
               keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(8),
-                TextInputFormatter.withFunction((oldValue, newValue) {
-                  String text = newValue.text;
-                  String newText = '';
-                  
-                  for (int i = 0; i < text.length; i++) {
-                    if (i == 2 || i == 4) newText += '/';
-                    newText += text[i];
-                  }
-                  
-                  return newValue.copyWith(
-                    text: newText,
-                    selection: TextSelection.collapsed(offset: newText.length),
-                  );
-                }),
-              ],
-              onChanged: (value) {
-                _validarData(); // Valida enquanto digita
-              },
+              inputFormatters: [DateInputFormatter()],
+              onChanged: (value) => _validarData(),
             ),
             
             const Spacer(),

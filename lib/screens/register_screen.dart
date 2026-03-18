@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
-import '../services/autch_service.dart';
+import '../services/auth_service.dart';
+import '../utils/date_utils.dart' as meu;
+import '../utils/snackbar_utils.dart';
+import '../widgets/date_formatter.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -30,30 +32,39 @@ class _RegisterScreenState extends State<RegisterScreen> {
   }
 
   Future<void> _cadastrar() async {
-    // Validações
     if (_nomeController.text.isEmpty ||
         _emailController.text.isEmpty ||
         _dataController.text.isEmpty ||
         _senhaController.text.isEmpty ||
         _confirmarController.text.isEmpty) {
-      _mostrarMensagem('Preencha todos os campos');
+      SnackBarUtils.showError(context, 'Preencha todos os campos');
+      return;
+    }
+
+    // Validações de data
+    if (!meu.DateUtils.isValidDate(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento inválida');
+      return;
+    }
+
+    if (!meu.DateUtils.isNotFuture(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento não pode ser futura');
       return;
     }
 
     if (_senhaController.text != _confirmarController.text) {
-      _mostrarMensagem('As senhas não conferem');
+      SnackBarUtils.showError(context, 'As senhas não conferem');
       return;
     }
 
     if (_senhaController.text.length < 6) {
-      _mostrarMensagem('A senha deve ter 6 ou mais caracteres');
+      SnackBarUtils.showError(context, 'A senha deve ter 6 ou mais caracteres');
       return;
     }
 
     setState(() => _carregando = true);
 
     try {
-      // Cria o usuário no Auth (o trigger salva na tabela automaticamente)
       await _authService.cadastrar(
         _emailController.text.trim(),
         _senhaController.text.trim(),
@@ -64,30 +75,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (mounted) {
-        _mostrarMensagem('Cadastro realizado com sucesso!', erro: false);
-        Navigator.pop(context); // Volta para o login
+        SnackBarUtils.show(context, 'Cadastro realizado com sucesso!', erro: false);
+        Navigator.pop(context);
       }
     } catch (e) {
-      print('Erro: $e');
-      
       String mensagem = 'Erro ao cadastrar';
       if (e.toString().contains('already registered')) {
         mensagem = 'Este e-mail já está cadastrado';
       }
-      
-      if (mounted) _mostrarMensagem(mensagem);
+      if (mounted) SnackBarUtils.showError(context, mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  void _mostrarMensagem(String texto, {bool erro = true}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(texto),
-        backgroundColor: erro ? Colors.red : Colors.green,
-      ),
-    );
   }
 
   @override
@@ -107,10 +106,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
             // Nome
             TextField(
               controller: _nomeController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Nome completo',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.person),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                prefixIcon: const Icon(Icons.person, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
               ),
             ),
             const SizedBox(height: 10),
@@ -118,78 +129,79 @@ class _RegisterScreenState extends State<RegisterScreen> {
             // Email
             TextField(
               controller: _emailController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'E-mail',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.email),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                prefixIcon: const Icon(Icons.email, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
               ),
               keyboardType: TextInputType.emailAddress,
             ),
             const SizedBox(height: 10),
             
-            // Data de nascimento digitação manual
-            //TextField(
-            //  controller: _dataController,
-            //  decoration: const InputDecoration(
-            //    labelText: 'Data de nascimento',
-            //   hintText: 'DD/MM/AAAA',
-            //    border: OutlineInputBorder(),
-            //    prefixIcon: Icon(Icons.calendar_today),
-            //),
-            //),
-            //const SizedBox(height: 10),
-
-               
-            // Campo Data de Nascimento
-            // CAMPO DATA DE NASCIMENTO - VERSÃO com / automática
+            // Data de nascimento
             TextFormField(
               controller: _dataController,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Data de nascimento',
                 hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.calendar_today),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                errorBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.red),
+                ),
+                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
+                labelStyle: const TextStyle(color: Colors.blue),
+                hintStyle: TextStyle(color: Colors.grey.shade400),
               ),
               keyboardType: TextInputType.number,
-              inputFormatters: [
-                FilteringTextInputFormatter.digitsOnly,
-                LengthLimitingTextInputFormatter(8),
-                TextInputFormatter.withFunction((oldValue, newValue) {
-                  String text = newValue.text;
-                  String newText = '';
-                  
-                  for (int i = 0; i < text.length; i++) {
-                    if (i == 2 || i == 4) newText += '/';
-                    newText += text[i];
-                  }
-                  
-                  return newValue.copyWith(
-                    text: newText,
-                    selection: TextSelection.collapsed(offset: newText.length),
-                  );
-                }),
-              ],
-              validator: (value) {
-                if (value == null || value.isEmpty) {
-                  return 'Por favor, insira a data de nascimento';
-                }
-                if (value.length < 10) {
-                  return 'Data incompleta';
-                }
-                return null;
-              },
+              inputFormatters: [DateInputFormatter()],
             ),
             const SizedBox(height: 10),
-
             
             // Senha
             TextField(
               controller: _senhaController,
               obscureText: true,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Senha',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                prefixIcon: const Icon(Icons.lock, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
               ),
             ),
             const SizedBox(height: 10),
@@ -198,10 +210,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
             TextField(
               controller: _confirmarController,
               obscureText: true,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 labelText: 'Confirmar senha',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.lock),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide(color: Colors.grey.shade300),
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: const BorderSide(color: Colors.blue, width: 2),
+                ),
+                prefixIcon: const Icon(Icons.lock, color: Colors.blue),
+                filled: true,
+                fillColor: Colors.grey.shade50,
               ),
             ),
             const SizedBox(height: 30),
@@ -214,6 +238,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.blue,
                       padding: const EdgeInsets.symmetric(vertical: 15),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
                     ),
                     child: const Text(
                       'CADASTRAR',
@@ -225,7 +252,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             // Link para login
             TextButton(
               onPressed: () => Navigator.pop(context),
-              child: const Text('Já tenho uma conta'),
+              child: const Text(
+                'Já tenho uma conta',
+                style: TextStyle(color: Colors.blue),
+              ),
             ),
           ],
         ),

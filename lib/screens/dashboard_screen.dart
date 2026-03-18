@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
-import 'login_screen.dart';
-import '../services/autch_service.dart';
+import '../services/auth_service.dart';
+import '../services/criancas_service.dart';
+import '../utils/confirm_dialog.dart';
+import '../utils/snackbar_utils.dart';
 import 'add_child_screen.dart';
-import 'edit_child_screen.dart';
 import 'crianca_detalhe_screen.dart';
+import 'edit_child_screen.dart';
+import 'login_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -14,6 +17,7 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final _authService = AuthService();
+  final _criancasService = CriancasService();
   Map<String, dynamic>? _usuario;
   List<Map<String, dynamic>> _criancas = [];
   bool _carregando = true;
@@ -26,33 +30,15 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _carregarDados() async {
     setState(() => _carregando = true);
-
     try {
       final user = _authService.usuarioAtual;
-      
       if (user != null) {
-        // Buscar dados do usuário na tabela
-        final userData = await _authService.supabase
-            .from('usuarios')
-            .select()
-            .eq('id', user.id)
-            .single();
-        
-        // Buscar crianças deste usuário
-        final criancasData = await _authService.supabase
-            .from('criancas')
-            .select()
-            .eq('usuario_id', user.id)
-            .order('created_at', ascending: false);
-        
-        setState(() {
-          _usuario = userData;
-          _criancas = List<Map<String, dynamic>>.from(criancasData);
-        });
+        _usuario = await _criancasService.getUsuario(user.id);
+        _criancas = await _criancasService.getCriancas(user.id);
+        setState(() {});
       }
     } catch (e) {
-      print('Erro ao carregar dados: $e');
-      _mostrarMensagem('Erro ao carregar dados');
+      SnackBarUtils.showError(context, 'Erro ao carregar dados');
     } finally {
       setState(() => _carregando = false);
     }
@@ -60,28 +46,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
   Future<void> _logout() async {
     try {
-      final confirmar = await showDialog<bool>(
-        context: context,
-        builder: (context) => AlertDialog(
-          title: const Text('Sair'),
-          content: const Text('Deseja realmente sair do app?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancelar'),
-            ),
-            TextButton(
-              onPressed: () => Navigator.pop(context, true),
-              style: TextButton.styleFrom(foregroundColor: Colors.red),
-              child: const Text('Sair'),
-            ),
-          ],
-        ),
+      final confirmar = await showConfirmDialog(
+        context,
+        title: 'Sair',
+        message: 'Deseja realmente sair do app?',
+        confirmText: 'Sair',
+        cancelText: 'Cancelar',
+        confirmIsDestructive: true,
       );
-
       if (confirmar == true) {
         await _authService.logout();
-        
         if (mounted) {
           Navigator.pushReplacement(
             context,
@@ -90,62 +64,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
         }
       }
     } catch (e) {
-      _mostrarMensagem('Erro ao sair');
+      SnackBarUtils.showError(context, 'Erro ao sair');
     }
   }
 
-  void _mostrarMensagem(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(texto), backgroundColor: Colors.red),
-    );
-  }
-
-  void _mostrarSucesso(String texto) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(texto), backgroundColor: Colors.green),
-    );
-  }
-
   Future<void> _excluirCrianca(String id) async {
-    final confirmar = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Confirmar'),
-        content: const Text('Deseja realmente excluir esta criança?'),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: const Text('Cancelar'),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(context, true),
-            style: TextButton.styleFrom(foregroundColor: Colors.red),
-            child: const Text('Excluir'),
-          ),
-        ],
-      ),
+    final confirmar = await showConfirmDialog(
+      context,
+      title: 'Confirmar',
+      message: 'Deseja realmente excluir esta criança?',
+      confirmText: 'Excluir',
+      cancelText: 'Cancelar',
+      confirmIsDestructive: true,
     );
-
     if (confirmar == true) {
       try {
-        await _authService.supabase
-            .from('criancas')
-            .delete()
-            .eq('id', id);
-        
-        await _carregarDados(); 
-        
-        if (mounted) {
-          _mostrarSucesso('Criança excluída com sucesso!');
-        }
+        await _criancasService.deleteCrianca(id);
+        await _carregarDados();
+        if (mounted) SnackBarUtils.showSuccess(context, 'Criança excluída com sucesso!');
       } catch (e) {
-        print('Erro ao excluir: $e');
-        if (mounted) {
-          _mostrarMensagem('Erro ao excluir criança');
-        }
+        if (mounted) SnackBarUtils.showError(context, 'Erro ao excluir criança');
       }
     }
   }
