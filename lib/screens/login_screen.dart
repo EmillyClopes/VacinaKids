@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import '../utils/snackbar_utils.dart';
+import '../styles/app_styles.dart';
 import 'dashboard_screen.dart';
 import 'register_screen.dart';
 
@@ -16,6 +17,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _senhaController = TextEditingController();
   final _authService = AuthService();
   bool _carregando = false;
+  bool _obscurePassword = true;
 
   @override
   void dispose() {
@@ -55,151 +57,145 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: const EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(
-                  Icons.health_and_safety,
-                  size: 70,
-                  color: Colors.blue,
-                ),
-              ),
-              const SizedBox(height: 20),
-              const Text(
-                'Vacina+',
-                style: TextStyle(
-                  fontSize: 32,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.blue,
-                ),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Controle suas vacinas',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(height: 40),
-              
-              Card(
-                elevation: 2,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    children: [
-                      TextField(
-                        controller: _emailController,
-                        decoration: InputDecoration(
-                          labelText: 'E-mail',
-                          hintText: 'seu@email.com',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: AppGradients.backgroundGradient,
+        ),
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  // Ícone
+                  Container(
+                    padding: const EdgeInsets.all(16),
+                    decoration: AppDecorations.iconContainer,
+                    child: const Icon(
+                      Icons.family_restroom,
+                      size: 60,
+                      color: AppColors.primaryBlue,
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Título
+                  const Text(
+                    'Olá, responsável!',
+                    style: AppTextStyles.title,
+                  ),
+                  
+                  const SizedBox(height: 8),
+                  
+                  Text(
+                    'Acompanhe as vacinas das suas crianças',
+                    textAlign: TextAlign.center,
+                    style: AppTextStyles.subtitle,
+                  ),
+                  
+                  const SizedBox(height: 48),
+                  
+                  // Card
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(24),
+                    decoration: AppDecorations.cardDecoration,
+                    child: Column(
+                      children: [
+                        // Email
+                        TextField(
+                          controller: _emailController,
+                          decoration: AppDecorations.inputDecoration(
+                            label: 'E-mail',
+                            hint: 'seu@email.com',
+                            prefixIcon: Icons.email_outlined,
                           ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Colors.blue, width: 2),
-                          ),
-                          prefixIcon: const Icon(Icons.email, color: Colors.blue),
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
+                          keyboardType: TextInputType.emailAddress,
                         ),
-                        keyboardType: TextInputType.emailAddress,
+                        
+                        const SizedBox(height: 16),
+                        
+                        // Senha
+                        TextField(
+                          controller: _senhaController,
+                          obscureText: _obscurePassword,
+                          decoration: AppDecorations.inputDecoration(
+                            label: 'Senha',
+                            hint: '••••••••',
+                            prefixIcon: Icons.lock_outline,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscurePassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: Colors.grey,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscurePassword = !_obscurePassword;
+                                });
+                              },
+                            ),
+                          ),
+                        ),
+                        
+                        const SizedBox(height: 24),
+                        
+                        // Botão
+                        _carregando
+                            ? const CircularProgressIndicator(
+                                valueColor: AlwaysStoppedAnimation<Color>(
+                                  AppColors.primaryBlue,
+                                ),
+                              )
+                            : ElevatedButton(
+                                onPressed: _login,
+                                style: AppDecorations.primaryButton,
+                                child: const Text(
+                                  'Entrar',
+                                  style: AppTextStyles.buttonText,
+                                ),
+                              ),
+                      ],
+                    ),
+                  ),
+                  
+                  const SizedBox(height: 24),
+                  
+                  // Link para cadastro
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Ainda não tem conta? ',
+                        style: AppTextStyles.bodyText,
                       ),
-                      const SizedBox(height: 16),
-                      
-                      TextField(
-                        controller: _senhaController,
-                        obscureText: true,
-                        decoration: InputDecoration(
-                          labelText: 'Senha',
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          enabledBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: BorderSide(color: Colors.grey.shade300),
-                          ),
-                          focusedBorder: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(12),
-                            borderSide: const BorderSide(color: Colors.blue, width: 2),
-                          ),
-                          prefixIcon: const Icon(Icons.lock, color: Colors.blue),
-                          filled: true,
-                          fillColor: Colors.grey.shade50,
+                      TextButton(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => const RegisterScreen(),
+                            ),
+                          );
+                        },
+                        style: TextButton.styleFrom(
+                          foregroundColor: AppColors.primaryBlue,
+                        ),
+                        child: const Text(
+                          'Cadastre-se',
+                          style: AppTextStyles.linkText,
                         ),
                       ),
                     ],
                   ),
-                ),
-              ),
-              
-              const SizedBox(height: 24),
-              
-              _carregando
-                  ? const CircularProgressIndicator()
-                  : ElevatedButton(
-                      onPressed: _login,
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.blue,
-                        minimumSize: const Size(double.infinity, 50),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      child: const Text(
-                        'ENTRAR',
-                        style: TextStyle(fontSize: 18, color: Colors.white),
-                      ),
-                    ),
-              
-              const SizedBox(height: 16),
-              
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    'Não tem uma conta? ',
-                    style: TextStyle(color: Colors.grey.shade600),
-                  ),
-                  TextButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(builder: (context) => const RegisterScreen()),
-                      );
-                    },
-                    style: TextButton.styleFrom(
-                      padding: EdgeInsets.zero,
-                    ),
-                    child: const Text(
-                      'Cadastre-se',
-                      style: TextStyle(
-                        color: Colors.blue,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
                 ],
               ),
-            ],
+            ),
           ),
         ),
       ),
