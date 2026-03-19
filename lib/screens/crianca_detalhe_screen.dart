@@ -288,7 +288,7 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                                     Tooltip(
                                       message: 'Editar data da aplicação',
                                       child: IconButton(
-                                        icon: Icon(Icons.edit, size: 20, color: Colors.blue.shade700),
+                                        icon: const Icon(Icons.edit, color: Colors.orange),
                                         onPressed: () async {
                                           final aplicacao = VacinasService.getAplicacao(_vacinasAplicadas, vacina);
                                           if (aplicacao != null) await _editarDataAplicacao(aplicacao);
@@ -299,7 +299,7 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                                     Tooltip(
                                       message: 'Excluir aplicação',
                                       child: IconButton(
-                                        icon: Icon(Icons.delete_outline, size: 20, color: Colors.red.shade700),
+                                        icon: const Icon(Icons.delete, color: Colors.red),
                                         onPressed: () async {
                                           final aplicacao = VacinasService.getAplicacao(_vacinasAplicadas, vacina);
                                           if (aplicacao != null) await _excluirAplicacao(aplicacao['id']);

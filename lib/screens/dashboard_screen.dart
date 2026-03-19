@@ -7,6 +7,7 @@ import 'add_child_screen.dart';
 import 'crianca_detalhe_screen.dart';
 import 'edit_child_screen.dart';
 import 'login_screen.dart';
+import 'profile_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -72,7 +73,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final confirmar = await showConfirmDialog(
       context,
       title: 'Confirmar',
-      message: 'Deseja realmente excluir esta criança?',
+      message: 'Deseja realmente excluir esta criança? Esta ação não pode ser desfeita.',
       confirmText: 'Excluir',
       cancelText: 'Cancelar',
       confirmIsDestructive: true,
@@ -92,16 +93,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Meu Perfil'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
         actions: [
-          IconButton(
-            icon: const Icon(Icons.exit_to_app),
-            onPressed: _logout,
-          ),
-        ],
+
+        // PERFIL
+        IconButton(
+          tooltip: 'Perfil',
+          icon: const Icon(Icons.person),
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => const ProfileScreen(),
+              ),
+            );
+          },
+        ),
+
+        // LOGOUT
+        IconButton(
+          tooltip: 'Sair',
+          icon: const Icon(Icons.logout),
+          onPressed: () async {
+            await _logout();
+          },
+        ),
+
+      ],  
       ),
+
       body: _carregando
           ? const Center(child: CircularProgressIndicator())
           : Padding(
@@ -209,51 +228,59 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   title: Text(crianca['nome']),
                                   subtitle: Text('Data nasc: ${crianca['data_nascimento']}'),
                                   
-                                  trailing: PopupMenuButton<String>(
-                                  icon: const Icon(Icons.more_vert),
-                                  onSelected: (value) async {
-                                    if (value == 'excluir') {
-                                      await _excluirCrianca(crianca['id']);
-                                    } else if (value == 'editar') {
-                                      final resultado = await Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => EditChildScreen(
-                                            criancaId: crianca['id'],
-                                            nomeAtual: crianca['nome'],
-                                            dataAtual: crianca['data_nascimento'] ?? '',
-                                          ),
-                                        ),
-                                      );
-                                      if (resultado == true) {
-                                        await _carregarDados();
-                                      }
-                                    } else if (value == 'ver') {  
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) => CriancaDetalhesScreen(
-                                            crianca: crianca,
-                                          ),
-                                        ),
-                                      );
-                                    }
-                                  },
-                                  itemBuilder: (context) => [
-                                    const PopupMenuItem(
-                                      value: 'ver',           
-                                      child: Text('Ver carteira'),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'editar',
-                                      child: Text('Editar'),
-                                    ),
-                                    const PopupMenuItem(
-                                      value: 'excluir',
-                                      child: Text('Excluir', style: TextStyle(color: Colors.red)),
-                                    ),
-                                  ],
-                                ),
+                                  trailing: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+
+                                      // VER CARTEIRA
+                                      IconButton(
+                                        icon: const Icon(Icons.visibility, color: Colors.blue),
+                                        tooltip: 'Ver carteira',
+                                        onPressed: () {
+                                          Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => CriancaDetalhesScreen(
+                                                crianca: crianca,
+                                              ),
+                                            ),
+                                          );
+                                        },
+                                      ),
+
+                                      // EDITAR
+                                      IconButton(
+                                        icon: const Icon(Icons.edit, color: Colors.orange),
+                                        tooltip: 'Editar',
+                                        onPressed: () async {
+                                          final resultado = await Navigator.push(
+                                            context,
+                                            MaterialPageRoute(
+                                              builder: (context) => EditChildScreen(
+                                                criancaId: crianca['id'],
+                                                nomeAtual: crianca['nome'],
+                                                dataAtual: crianca['data_nascimento'] ?? '',
+                                              ),
+                                            ),
+                                          );
+
+                                          if (resultado == true) {
+                                            await _carregarDados();
+                                          }
+                                        },
+                                      ),
+
+                                      // EXCLUIR
+                                      IconButton(
+                                        icon: const Icon(Icons.delete, color: Colors.red),
+                                        tooltip: 'Excluir',
+                                        onPressed: () async {
+                                          await _excluirCrianca(crianca['id']);
+                                        },
+                                      ),
+
+                                    ],
+                                  ),
                                 ),
                               );
                             },
