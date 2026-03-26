@@ -1,14 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'screens/login_screen.dart';  
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
   try {
+    await dotenv.load(fileName: ".env");
     await Supabase.initialize(
-      url: 'https://gzcsmckhjskentdtjlmb.supabase.co',
-      anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Imd6Y3NtY2toanNrZW50ZHRqbG1iIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzA3NjQ0MDYsImV4cCI6MjA4NjM0MDQwNn0.UrXVMbwfCZIr2QwcVHl9RwsUIutf-7T1cqqIuNm1Iy4',
+      url: dotenv.env['SUPABASE_URL']!,
+      anonKey: dotenv.env['SUPABASE_ANON_KEY']!,
     );
     print('Supabase inicializado com sucesso!');
   } catch (e) {
