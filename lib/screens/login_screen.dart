@@ -153,7 +153,9 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : ElevatedButton(
-                                onPressed: _login,
+                                onPressed: () {
+                                  _login();
+                                },
                                 style: AppDecorations.primaryButton,
                                 child: const Text(
                                   'Entrar',

@@ -1,7 +1,7 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 /// Serviço de vacinas e aplicações. Concentra acesso ao banco e regras
-/// de negócio (pendente / aplicada / futura).
+/// de negócio (pendente / aplicada / futura)..
 class VacinasService {
   final _supabase = Supabase.instance.client;
 
