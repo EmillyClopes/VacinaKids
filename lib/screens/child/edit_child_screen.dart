@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../services/criancas_service.dart';
-import '../utils/date_utils.dart' as meu;
-import '../utils/snackbar_utils.dart';
-import '../widgets/date_formatter.dart';
+import '../../services/criancas_service.dart';
+import '../../utils/date_utils.dart' as meu;
+import '../../utils/snackbar_utils.dart';
+import '../../widgets/date_formatter.dart';
+import '../../styles/app_styles.dart';
 
 class EditChildScreen extends StatefulWidget {
   final String criancaId;
@@ -79,62 +80,57 @@ class _EditChildScreenState extends State<EditChildScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Editar Criança'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: AppGradients.backgroundGradient,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: AppDecorations.cardDecoration,
+            child: Column(
           children: [
             TextField(
               controller: _nomeController,
-              decoration: const InputDecoration(
-                labelText: 'Nome da criança',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.child_care),
+              decoration: AppDecorations.inputDecoration(
+                label: 'Nome da criança',
+                hint: 'Ex: João da Silva',
+                prefixIcon: Icons.child_care,
               ),
             ),
             const SizedBox(height: 16),
             TextFormField(
               controller: _dataController,
-              decoration: InputDecoration(
-                labelText: 'Data de nascimento',
-                hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.blue, width: 2),
-                ),
-                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
-                filled: true,
-                fillColor: Colors.grey.shade50,
+              decoration: AppDecorations.inputDecoration(
+                label: 'Data de nascimento',
+                hint: 'DD/MM/AAAA',
+                prefixIcon: Icons.cake_outlined,
               ),
               keyboardType: TextInputType.number,
               inputFormatters: [DateInputFormatter()],
             ),
-            const SizedBox(height: 30),
+            const SizedBox(height: 32),
             _carregando
-                ? const CircularProgressIndicator()
+                ? const CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                  )
                 : ElevatedButton(
                     onPressed: _salvar,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.blue,
-                      minimumSize: const Size(double.infinity, 50),
-                    ),
-                    child: const Text(
-                      'SALVAR',
-                      style: TextStyle(fontSize: 18, color: Colors.white),
+                    style: AppDecorations.primaryButton,
+                    child: Text(
+                      'Salvar Alterações',
+                      style: AppTextStyles.buttonText,
                     ),
                   ),
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

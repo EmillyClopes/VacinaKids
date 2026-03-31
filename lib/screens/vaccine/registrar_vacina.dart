@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import '../services/vacinas_service.dart';
-import '../utils/date_utils.dart' as meu;
-import '../utils/snackbar_utils.dart';
-import '../widgets/date_formatter.dart';
+import '../../services/vacinas_service.dart';
+import '../../utils/date_utils.dart' as meu;
+import '../../utils/snackbar_utils.dart';
+import '../../widgets/date_formatter.dart';
 
 class RegistrarVacinaScreen extends StatefulWidget {
   final String criancaId;
@@ -29,11 +29,7 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
   @override
   void initState() {
     super.initState();
-    final hoje = DateTime.now();
-    _dataController.text = 
-        '${hoje.day.toString().padLeft(2, '0')}/'
-        '${hoje.month.toString().padLeft(2, '0')}/'
-        '${hoje.year}';
+    _dataController.text = meu.DateUtils.getCurrentFormattedDate();
   }
 
   @override

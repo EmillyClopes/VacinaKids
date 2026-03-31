@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 class AppColors {
   static const Color primaryBlue = Color(0xFF1976D2);
@@ -9,6 +10,12 @@ class AppColors {
   static const Color inputBackground = Color(0xFFF5F5F5);
   static const Color textSecondary = Color(0xFF757575);
   static const Color shadowBlue = Color(0x1A1976D2); // Azul com 10% opacidade
+  
+  // Cores Semânticas
+  static const Color success = Color(0xFF4CAF50); // Verde
+  static const Color warning = Color(0xFFFF9800); // Laranja
+  static const Color error = Color(0xFFF44336);   // Vermelho
+  static const Color info = Color(0xFF9E9E9E);    // Cinza
 }
 
 class AppGradients {
@@ -25,7 +32,7 @@ class AppGradients {
 class AppShadows {
   static List<BoxShadow> get cardShadow => [
         BoxShadow(
-          color: Colors.blue.withOpacity(0.1),
+          color: Colors.blue.withValues(alpha: 0.1),
           blurRadius: 20,
           offset: const Offset(0, 8),
         ),
@@ -33,7 +40,7 @@ class AppShadows {
   
   static List<BoxShadow> get iconShadow => [
         BoxShadow(
-          color: Colors.blue.withOpacity(0.2),
+          color: Colors.blue.withValues(alpha: 0.2),
           blurRadius: 20,
           offset: const Offset(0, 8),
         ),
@@ -41,30 +48,31 @@ class AppShadows {
 }
 
 class AppTextStyles {
-  static const TextStyle title = TextStyle(
+  static TextStyle get title => GoogleFonts.nunito(
     fontSize: 28,
-    fontWeight: FontWeight.w400,
+    fontWeight: FontWeight.w800,
     color: AppColors.primaryBlue,
   );
 
-  static const TextStyle subtitle = TextStyle(
+  static TextStyle get subtitle => GoogleFonts.nunito(
     fontSize: 16,
     color: AppColors.textSecondary,
   );
 
-  static const TextStyle buttonText = TextStyle(
-    fontSize: 16,
-    fontWeight: FontWeight.w500,
+  static TextStyle get buttonText => GoogleFonts.nunito(
+    fontSize: 18,
+    fontWeight: FontWeight.w700,
     color: AppColors.white,
   );
 
-  static const TextStyle linkText = TextStyle(
-    fontWeight: FontWeight.w500,
+  static TextStyle get linkText => GoogleFonts.nunito(
+    fontWeight: FontWeight.w700,
     color: AppColors.primaryBlue,
   );
 
-  static const TextStyle bodyText = TextStyle(
+  static TextStyle get bodyText => GoogleFonts.nunito(
     color: AppColors.textSecondary,
+    fontSize: 16,
   );
 }
 

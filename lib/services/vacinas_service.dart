@@ -64,17 +64,10 @@ class VacinasService {
   }
 
 Future<void> updateDataAplicacao(String aplicacaoId, String dataAplicacaoIso) async {
-  print("ID recebido: $aplicacaoId");
-  print("DATA recebida: $dataAplicacaoIso");
-
-  final response = await _supabase
+  await _supabase
       .from('vacinas_aplicadas')
       .update({'data_aplicacao': dataAplicacaoIso})
-      .eq('id', aplicacaoId)
-      .select();
-
-  print("Resposta Supabase:");
-  print(response);
+      .eq('id', aplicacaoId);
 }
 
   /// Marca a aplicação como não aplicada (mantém o registro).

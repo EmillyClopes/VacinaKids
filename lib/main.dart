@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
-import 'screens/login_screen.dart';  
+import 'package:google_fonts/google_fonts.dart';
+import 'screens/auth/login_screen.dart';
+import 'styles/app_styles.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -28,6 +30,18 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'VacinaKids',
       debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryBlue),
+        textTheme: GoogleFonts.nunitoTextTheme(),
+        scaffoldBackgroundColor: AppColors.white,
+        appBarTheme: const AppBarTheme(
+          elevation: 0,
+          backgroundColor: Colors.transparent,
+          foregroundColor: AppColors.primaryBlue,
+          centerTitle: true,
+        ),
+        useMaterial3: true,
+      ),
       home: const LoginScreen(),
     );
   }

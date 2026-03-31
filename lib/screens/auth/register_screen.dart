@@ -1,54 +1,91 @@
 import 'package:flutter/material.dart';
-import '../services/auth_service.dart';
-import '../utils/snackbar_utils.dart';
-import '../styles/app_styles.dart';
-import 'dashboard_screen.dart';
-import 'register_screen.dart';
+import '../../services/auth_service.dart';
+import '../../utils/date_utils.dart' as meu;
+import '../../utils/snackbar_utils.dart';
+import '../../widgets/date_formatter.dart';
+import '../../styles/app_styles.dart';
 
-class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+class RegisterScreen extends StatefulWidget {
+  const RegisterScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  State<RegisterScreen> createState() => _RegisterScreenState();
 }
 
-class _LoginScreenState extends State<LoginScreen> {
+class _RegisterScreenState extends State<RegisterScreen> {
+  final _nomeController = TextEditingController();
   final _emailController = TextEditingController();
+  final _dataController = TextEditingController();
   final _senhaController = TextEditingController();
+  final _confirmarController = TextEditingController();
+  
   final _authService = AuthService();
   bool _carregando = false;
   bool _obscurePassword = true;
+  bool _obscureConfirmPassword = true;
 
   @override
   void dispose() {
+    _nomeController.dispose();
     _emailController.dispose();
+    _dataController.dispose();
     _senhaController.dispose();
+    _confirmarController.dispose();
     super.dispose();
   }
 
-  Future<void> _login() async {
-    if (_emailController.text.isEmpty || _senhaController.text.isEmpty) {
+  Future<void> _cadastrar() async {
+    if (_nomeController.text.isEmpty ||
+        _emailController.text.isEmpty ||
+        _dataController.text.isEmpty ||
+        _senhaController.text.isEmpty ||
+        _confirmarController.text.isEmpty) {
       SnackBarUtils.showError(context, 'Preencha todos os campos');
+      return;
+    }
+
+    if (!meu.DateUtils.isValidDate(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento inválida');
+      return;
+    }
+
+    if (!meu.DateUtils.isNotFuture(_dataController.text)) {
+      SnackBarUtils.showError(context, 'Data de nascimento não pode ser futura');
+      return;
+    }
+
+    if (_senhaController.text != _confirmarController.text) {
+      SnackBarUtils.showError(context, 'As senhas não conferem');
+      return;
+    }
+
+    if (_senhaController.text.length < 6) {
+      SnackBarUtils.showError(context, 'A senha deve ter 6 ou mais caracteres');
       return;
     }
 
     setState(() => _carregando = true);
 
     try {
-      await _authService.login(
+      await _authService.cadastrar(
         _emailController.text.trim(),
         _senhaController.text.trim(),
+        data: {
+          'nome': _nomeController.text.trim(),
+          'data_nascimento': _dataController.text.trim(),
+        },
       );
 
       if (mounted) {
-        SnackBarUtils.show(context, 'Login bem-sucedido!', erro: false);
-        Navigator.pushReplacement(
-          context,
-          MaterialPageRoute(builder: (context) => const DashboardScreen()),
-        );
+        SnackBarUtils.show(context, 'Cadastro realizado com sucesso!', erro: false);
+        Navigator.pop(context);
       }
     } catch (e) {
-      SnackBarUtils.showError(context, 'E-mail ou senha inválidos');
+      String mensagem = 'Erro ao cadastrar';
+      if (e.toString().contains('already registered')) {
+        mensagem = 'Este e-mail já está cadastrado';
+      }
+      if (mounted) SnackBarUtils.showError(context, mensagem);
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
@@ -75,7 +112,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     padding: const EdgeInsets.all(16),
                     decoration: AppDecorations.iconContainer,
                     child: const Icon(
-                      Icons.family_restroom,
+                      Icons.child_care,
                       size: 60,
                       color: AppColors.primaryBlue,
                     ),
@@ -84,20 +121,20 @@ class _LoginScreenState extends State<LoginScreen> {
                   const SizedBox(height: 24),
                   
                   // Título
-                  const Text(
-                    'Olá, responsável!',
+                  Text(
+                    'Criar sua conta',
                     style: AppTextStyles.title,
                   ),
                   
                   const SizedBox(height: 8),
                   
                   Text(
-                    'Acompanhe as vacinas das suas crianças',
+                    'Comece a acompanhar as vacinas das suas crianças',
                     textAlign: TextAlign.center,
                     style: AppTextStyles.subtitle,
                   ),
                   
-                  const SizedBox(height: 48),
+                  const SizedBox(height: 32),
                   
                   // Card
                   Container(
@@ -106,6 +143,18 @@ class _LoginScreenState extends State<LoginScreen> {
                     decoration: AppDecorations.cardDecoration,
                     child: Column(
                       children: [
+                        // Nome
+                        TextField(
+                          controller: _nomeController,
+                          decoration: AppDecorations.inputDecoration(
+                            label: 'Nome completo',
+                            hint: 'Como você quer ser chamado',
+                            prefixIcon: Icons.person_outline,
+                          ),
+                        ),
+                        
+                        const SizedBox(height: 16),
+                        
                         // Email
                         TextField(
                           controller: _emailController,
@@ -119,13 +168,27 @@ class _LoginScreenState extends State<LoginScreen> {
                         
                         const SizedBox(height: 16),
                         
+                        // Data de nascimento
+                        TextFormField(
+                          controller: _dataController,
+                          decoration: AppDecorations.inputDecoration(
+                            label: 'Data de nascimento',
+                            hint: 'DD/MM/AAAA',
+                            prefixIcon: Icons.cake_outlined,
+                          ),
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [DateInputFormatter()],
+                        ),
+                        
+                        const SizedBox(height: 16),
+                        
                         // Senha
                         TextField(
                           controller: _senhaController,
                           obscureText: _obscurePassword,
                           decoration: AppDecorations.inputDecoration(
                             label: 'Senha',
-                            hint: '••••••••',
+                            hint: 'Mínimo 6 caracteres',
                             prefixIcon: Icons.lock_outline,
                             suffixIcon: IconButton(
                               icon: Icon(
@@ -143,6 +206,32 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         
+                        const SizedBox(height: 16),
+                        
+                        // Confirmar senha
+                        TextField(
+                          controller: _confirmarController,
+                          obscureText: _obscureConfirmPassword,
+                          decoration: AppDecorations.inputDecoration(
+                            label: 'Confirmar senha',
+                            hint: 'Digite a senha novamente',
+                            prefixIcon: Icons.lock_outline,
+                            suffixIcon: IconButton(
+                              icon: Icon(
+                                _obscureConfirmPassword
+                                    ? Icons.visibility_off
+                                    : Icons.visibility,
+                                color: Colors.grey,
+                              ),
+                              onPressed: () {
+                                setState(() {
+                                  _obscureConfirmPassword = !_obscureConfirmPassword;
+                                });
+                              },
+                            ),
+                          ),
+                        ),
+                        
                         const SizedBox(height: 24),
                         
                         // Botão
@@ -153,12 +242,10 @@ class _LoginScreenState extends State<LoginScreen> {
                                 ),
                               )
                             : ElevatedButton(
-                                onPressed: () {
-                                  _login();
-                                },
+                                onPressed: _cadastrar,
                                 style: AppDecorations.primaryButton,
-                                child: const Text(
-                                  'Entrar',
+                                child: Text(
+                                  'Cadastrar',
                                   style: AppTextStyles.buttonText,
                                 ),
                               ),
@@ -168,28 +255,21 @@ class _LoginScreenState extends State<LoginScreen> {
                   
                   const SizedBox(height: 24),
                   
-                  // Link para cadastro
+                  // Link para login
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Ainda não tem conta? ',
+                        'Já tem uma conta? ',
                         style: AppTextStyles.bodyText,
                       ),
                       TextButton(
-                        onPressed: () {
-                          Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                              builder: (context) => const RegisterScreen(),
-                            ),
-                          );
-                        },
+                        onPressed: () => Navigator.pop(context),
                         style: TextButton.styleFrom(
                           foregroundColor: AppColors.primaryBlue,
                         ),
-                        child: const Text(
-                          'Cadastre-se',
+                        child: Text(
+                          'Fazer login',
                           style: AppTextStyles.linkText,
                         ),
                       ),

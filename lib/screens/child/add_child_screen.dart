@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
-import '../services/criancas_service.dart';
-import '../utils/date_utils.dart' as meu;
-import '../utils/snackbar_utils.dart';
-import '../widgets/date_formatter.dart';
+import '../../services/criancas_service.dart';
+import '../../utils/date_utils.dart' as meu;
+import '../../utils/snackbar_utils.dart';
+import '../../widgets/date_formatter.dart';
+import '../../styles/app_styles.dart';
 
 class AddChildScreen extends StatefulWidget {
   final String usuarioId;
@@ -67,62 +68,58 @@ class _AddChildScreenState extends State<AddChildScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Adicionar Criança'),
-        backgroundColor: Colors.blue,
-        foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16.0),
-        child: Column(
+      body: Container(
+        width: double.infinity,
+        height: double.infinity,
+        decoration: const BoxDecoration(
+          gradient: AppGradients.backgroundGradient,
+        ),
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24.0),
+          child: Container(
+            padding: const EdgeInsets.all(24),
+            decoration: AppDecorations.cardDecoration,
+            child: Column(
           children: [
             TextField(
               controller: _nomeController,
-              decoration: const InputDecoration(
-                labelText: 'Nome da criança',
-                border: OutlineInputBorder(),
-                prefixIcon: Icon(Icons.child_care),
+              decoration: AppDecorations.inputDecoration(
+                label: 'Nome da criança',
+                hint: 'Ex: João da Silva',
+                prefixIcon: Icons.child_care,
               ),
             ),
             const SizedBox(height: 20),
             // NO FORMULÁRIO:
             TextFormField(
               controller: _dataController,
-              decoration: InputDecoration( 
-                labelText: 'Data de nascimento',
-                hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.blue, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.red),
-                ),
-                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
-                filled: true,
-                fillColor: Colors.grey.shade50,
-                labelStyle: const TextStyle(color: Colors.blue),
-                hintStyle: TextStyle(color: Colors.grey.shade400),
+              decoration: AppDecorations.inputDecoration(
+                label: 'Data de nascimento',
+                hint: 'DD/MM/AAAA',
+                prefixIcon: Icons.cake_outlined,
               ),
               keyboardType: TextInputType.number,
               inputFormatters: [DateInputFormatter()],
             ),
-            const SizedBox(height: 20),
-            ElevatedButton(
-              onPressed: _carregando ? null : _salvar,
-              child: _carregando
-                  ? const CircularProgressIndicator(color: Colors.white)
-                  : const Text('Salvar'),
-            ),
+            const SizedBox(height: 32),
+            _carregando
+                ? const CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                  )
+                : ElevatedButton(
+                    onPressed: _salvar,
+                    style: AppDecorations.primaryButton,
+                    child: Text(
+                      'Salvar Criança',
+                      style: AppTextStyles.buttonText,
+                    ),
+                  ),
           ],
         ),
       ),
-    );
+    ),
+  ),
+);
   }
 }

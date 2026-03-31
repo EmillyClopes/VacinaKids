@@ -4,7 +4,7 @@ import '../../services/criancas_service.dart';
 import '../../services/vacinas_service.dart';
 import '../../utils/date_utils.dart' as app_date_utils;
 import '../../styles/app_styles.dart';
-import '../crianca_detalhe_screen.dart';
+import '../child/crianca_detalhe_screen.dart';
 
 class NotificationsTab extends StatefulWidget {
   const NotificationsTab({super.key});
@@ -128,7 +128,7 @@ class _NotificationsTabState extends State<NotificationsTab> {
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryBlue.withOpacity(0.05),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.05),
                   blurRadius: 10,
                   offset: const Offset(0, 2),
                 ),

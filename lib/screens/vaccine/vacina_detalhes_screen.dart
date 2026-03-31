@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
-import '../services/vacinas_service.dart';
-import '../utils/date_utils.dart' as app_date;
+import '../../services/vacinas_service.dart';
+import '../../utils/date_utils.dart' as app_date;
 import 'registrar_vacina.dart';
 
 class VacinaDetalhesScreen extends StatefulWidget {
@@ -174,7 +174,7 @@ class _VacinaDetalhesScreenState extends State<VacinaDetalhesScreen> {
                 borderRadius: BorderRadius.circular(12),
                 boxShadow: [
                   BoxShadow(
-                    color: Colors.grey.withOpacity(0.2),
+                    color: Colors.grey.withValues(alpha: 0.2),
                     spreadRadius: 2,
                     blurRadius: 5,
                     offset: const Offset(0, -2),

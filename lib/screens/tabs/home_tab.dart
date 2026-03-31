@@ -4,9 +4,9 @@ import '../../services/criancas_service.dart';
 import '../../utils/confirm_dialog.dart';
 import '../../utils/snackbar_utils.dart';
 import '../../styles/app_styles.dart';
-import '../add_child_screen.dart';
-import '../crianca_detalhe_screen.dart';
-import '../edit_child_screen.dart';
+import '../child/add_child_screen.dart';
+import '../child/crianca_detalhe_screen.dart';
+import '../child/edit_child_screen.dart';
 
 class HomeTab extends StatefulWidget {
   const HomeTab({super.key});
@@ -49,7 +49,8 @@ class _HomeTabState extends State<HomeTab> {
     final confirmar = await showConfirmDialog(
       context,
       title: 'Confirmar',
-      message: 'Deseja realmente excluir esta criança? Esta ação não pode ser desfeita.',
+      message:
+          'Deseja realmente excluir esta criança? Esta ação não pode ser desfeita.',
       confirmText: 'Excluir',
       cancelText: 'Cancelar',
       confirmIsDestructive: true,
@@ -62,7 +63,8 @@ class _HomeTabState extends State<HomeTab> {
           SnackBarUtils.showSuccess(context, 'Criança excluída com sucesso!');
         }
       } catch (e) {
-        if (mounted) SnackBarUtils.showError(context, 'Erro ao excluir criança');
+        if (mounted)
+          SnackBarUtils.showError(context, 'Erro ao excluir criança');
       }
     }
   }
@@ -85,9 +87,7 @@ class _HomeTabState extends State<HomeTab> {
     if (_carregando) {
       return const Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(
-            AppColors.primaryBlue,
-          ),
+          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
         ),
       );
     }
@@ -107,7 +107,7 @@ class _HomeTabState extends State<HomeTab> {
                   shape: BoxShape.circle,
                   boxShadow: [
                     BoxShadow(
-                      color: AppColors.primaryBlue.withOpacity(0.2),
+                      color: AppColors.primaryBlue.withValues(alpha: 0.2),
                       blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
@@ -144,9 +144,9 @@ class _HomeTabState extends State<HomeTab> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Card de resumo - APENAS CRIANÇAS
           Container(
             width: double.infinity,
@@ -156,7 +156,7 @@ class _HomeTabState extends State<HomeTab> {
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: AppColors.primaryBlue.withOpacity(0.1),
+                  color: AppColors.primaryBlue.withValues(alpha: 0.1),
                   blurRadius: 15,
                   offset: const Offset(0, 5),
                 ),
@@ -168,9 +168,9 @@ class _HomeTabState extends State<HomeTab> {
               Icons.child_care,
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           // Título da seção com botão de adicionar
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -211,9 +211,9 @@ class _HomeTabState extends State<HomeTab> {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Lista de crianças
           _criancas.isEmpty
               ? Container(
@@ -224,7 +224,7 @@ class _HomeTabState extends State<HomeTab> {
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: AppColors.primaryBlue.withOpacity(0.05),
+                        color: AppColors.primaryBlue.withValues(alpha: 0.05),
                         blurRadius: 10,
                         offset: const Offset(0, 2),
                       ),
@@ -281,7 +281,7 @@ class _HomeTabState extends State<HomeTab> {
                   itemCount: _criancas.length,
                   itemBuilder: (context, index) {
                     final crianca = _criancas[index];
-                    
+
                     return Container(
                       margin: const EdgeInsets.only(bottom: 12),
                       decoration: BoxDecoration(
@@ -289,7 +289,9 @@ class _HomeTabState extends State<HomeTab> {
                         borderRadius: BorderRadius.circular(16),
                         boxShadow: [
                           BoxShadow(
-                            color: AppColors.primaryBlue.withOpacity(0.05),
+                            color: AppColors.primaryBlue.withValues(
+                              alpha: 0.05,
+                            ),
                             blurRadius: 10,
                             offset: const Offset(0, 2),
                           ),
@@ -358,15 +360,16 @@ class _HomeTabState extends State<HomeTab> {
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (context) => CriancaDetalhesScreen(
-                                          crianca: crianca,
-                                        ),
+                                        builder: (context) =>
+                                            CriancaDetalhesScreen(
+                                              crianca: crianca,
+                                            ),
                                       ),
                                     ).then((_) => _carregarDados());
                                   },
                                 ),
                               ),
-                              
+
                               // EDITAR
                               Container(
                                 decoration: BoxDecoration(
@@ -387,7 +390,8 @@ class _HomeTabState extends State<HomeTab> {
                                         builder: (context) => EditChildScreen(
                                           criancaId: crianca['id'],
                                           nomeAtual: crianca['nome'],
-                                          dataAtual: crianca['data_nascimento'] ?? '',
+                                          dataAtual:
+                                              crianca['data_nascimento'] ?? '',
                                         ),
                                       ),
                                     );
@@ -411,7 +415,8 @@ class _HomeTabState extends State<HomeTab> {
                                     color: Colors.red,
                                   ),
                                   tooltip: 'Excluir',
-                                  onPressed: () => _excluirCrianca(crianca['id']),
+                                  onPressed: () =>
+                                      _excluirCrianca(crianca['id']),
                                 ),
                               ),
                             ],
@@ -429,11 +434,7 @@ class _HomeTabState extends State<HomeTab> {
   Widget _buildStatCard(String label, String value, IconData icon) {
     return Column(
       children: [
-        Icon(
-          icon,
-          color: AppColors.primaryBlue,
-          size: 32,
-        ),
+        Icon(icon, color: AppColors.primaryBlue, size: 32),
         const SizedBox(height: 8),
         Text(
           value,
@@ -445,10 +446,7 @@ class _HomeTabState extends State<HomeTab> {
         ),
         Text(
           label,
-          style: TextStyle(
-            fontSize: 16,
-            color: Colors.grey.shade600,
-          ),
+          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
         ),
       ],
     );
