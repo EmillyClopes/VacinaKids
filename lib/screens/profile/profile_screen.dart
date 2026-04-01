@@ -195,6 +195,126 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 ),
                               ),
                             ),
+                            const SizedBox(height: 24),
+
+                            const Divider(height: 28),
+
+                            Container(
+                              width: double.infinity,
+                              padding: const EdgeInsets.all(20),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(alpha: 0.7),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Column(
+                                children: [
+                                  SizedBox(
+                                    width: double.infinity,
+                                    child: TextButton.icon(
+                                      onPressed: () {
+                                        showAboutDialog(
+                                          context: context,
+                                          applicationName: 'VacinaKids',
+                                          applicationVersion: '1.0.0',
+                                          applicationIcon: Container(
+                                            width: 50,
+                                            height: 50,
+                                            decoration: BoxDecoration(
+                                              color: AppColors.primaryBlue
+                                                  .withValues(alpha: 0.1),
+                                              borderRadius:
+                                                  BorderRadius.circular(14),
+                                            ),
+                                            child: const Icon(
+                                              Icons.vaccines_rounded,
+                                              color: AppColors.primaryBlue,
+                                              size: 28,
+                                            ),
+                                          ),
+                                          children: [
+                                            const SizedBox(height: 12),
+                                            Text(
+                                              'O VacinaKids foi desenvolvido para ajudar pais e responsáveis no acompanhamento da carteira vacinal infantil de forma simples, prática e segura.',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 14,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 18),
+                                            Text(
+                                              'Funcionalidades do aplicativo',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.primaryBlue,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 10),
+                                            Text(
+                                              '• Cadastro de crianças\n'
+                                              '• Registro de vacinas aplicadas\n'
+                                              '• Controle de próximas doses\n'
+                                              '• Visualização do histórico vacinal\n'
+                                              '• Edição dos dados do perfil\n'
+                                              '• Organização segura das informações',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 14,
+                                                height: 1.6,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                          ],
+                                        );
+                                      },
+                                      icon: Container(
+                                        padding: const EdgeInsets.all(10),
+                                        decoration: BoxDecoration(
+                                          color: AppColors.primaryBlue
+                                              .withValues(alpha: 0.1),
+                                          borderRadius: BorderRadius.circular(
+                                            12,
+                                          ),
+                                        ),
+                                        child: const Icon(
+                                          Icons.info_outline_rounded,
+                                          color: AppColors.primaryBlue,
+                                        ),
+                                      ),
+                                      label: Expanded(
+                                        child: Padding(
+                                          padding: const EdgeInsets.only(
+                                            left: 12,
+                                          ),
+                                          child: Column(
+                                            crossAxisAlignment:
+                                                CrossAxisAlignment.start,
+                                            children: [
+                                              Text(
+                                                'Sobre o aplicativo',
+                                                style: GoogleFonts.nunito(
+                                                  fontSize: 16,
+                                                  fontWeight: FontWeight.w800,
+                                                  color: AppColors.primaryBlue,
+                                                ),
+                                              ),
+                                              const SizedBox(height: 2),
+                                              Text(
+                                                'Informações e funcionalidades do VacinaKids',
+                                                style: GoogleFonts.nunito(
+                                                  fontSize: 13,
+                                                  color:
+                                                      AppColors.textSecondary,
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ],
                         ),
                       ),
