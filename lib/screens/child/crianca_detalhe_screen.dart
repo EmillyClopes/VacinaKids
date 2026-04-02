@@ -190,302 +190,305 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
         decoration: const BoxDecoration(
           gradient: AppGradients.backgroundGradient,
         ),
-        child: _carregando
-            ? const Center(
-                child: CircularProgressIndicator(
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    AppColors.primaryBlue,
+        child: SafeArea(
+          child: _carregando
+              ? const Center(
+                  child: CircularProgressIndicator(
+                    valueColor: AlwaysStoppedAnimation<Color>(
+                      AppColors.primaryBlue,
+                    ),
                   ),
-                ),
-              )
-            : Column(
-                children: [
-                  Container(
-                    margin: const EdgeInsets.all(16),
-                    padding: const EdgeInsets.all(20),
-                    decoration: AppDecorations.cardDecoration,
-                    child: Row(
-                      children: [
-                        CircleAvatar(
-                          radius: 30,
-                          backgroundColor: AppColors.backgroundGradientStart,
-                          child: Text(
-                            widget.crianca['nome'][0].toUpperCase(),
-                            style: const TextStyle(
-                              fontSize: 30,
-                              color: AppColors.primaryBlue,
-                              fontWeight: FontWeight.bold,
+                )
+              : Column(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.all(16),
+                      padding: const EdgeInsets.all(20),
+                      decoration: AppDecorations.cardDecoration,
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 30,
+                            backgroundColor: AppColors.backgroundGradientStart,
+                            child: Text(
+                              widget.crianca['nome'][0].toUpperCase(),
+                              style: const TextStyle(
+                                fontSize: 30,
+                                color: Color.fromARGB(255, 255, 255, 255),
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                widget.crianca['nome'],
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  fontWeight: FontWeight.bold,
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  widget.crianca['nome'],
+                                  style: const TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                'Data nasc: ${widget.crianca['data_nascimento']}',
-                              ),
-                              Text('Idade: $idadeTexto'),
-                            ],
+                                const SizedBox(height: 4),
+                                Text(
+                                  'Data nasc: ${widget.crianca['data_nascimento']}',
+                                ),
+                                Text('Idade: $idadeTexto'),
+                              ],
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
 
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16),
-                    child: Row(
-                      children: [
-                        _buildStatCard(
-                          'Aplicadas',
-                          _vacinasAplicadas
-                              .where((v) => v['aplicada'] == true)
-                              .length
-                              .toString(),
-                          Colors.green,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildStatCard(
-                          'Pendentes',
-                          _vacinas
-                              .where(
-                                (v) => VacinasService.isVacinaPendente(
-                                  v,
-                                  idadeMeses,
-                                  _vacinasAplicadas,
-                                ),
-                              )
-                              .length
-                              .toString(),
-                          Colors.orange,
-                        ),
-                        const SizedBox(width: 8),
-                        _buildStatCard(
-                          'Futuras',
-                          _vacinas
-                              .where(
-                                (v) => VacinasService.isVacinaFutura(
-                                  v,
-                                  idadeMeses,
-                                ),
-                              )
-                              .length
-                              .toString(),
-                          AppColors.info,
-                        ),
-                      ],
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      child: Row(
+                        children: [
+                          _buildStatCard(
+                            'Aplicadas',
+                            _vacinasAplicadas
+                                .where((v) => v['aplicada'] == true)
+                                .length
+                                .toString(),
+                            Colors.green,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildStatCard(
+                            'Pendentes',
+                            _vacinas
+                                .where(
+                                  (v) => VacinasService.isVacinaPendente(
+                                    v,
+                                    idadeMeses,
+                                    _vacinasAplicadas,
+                                  ),
+                                )
+                                .length
+                                .toString(),
+                            Colors.orange,
+                          ),
+                          const SizedBox(width: 8),
+                          _buildStatCard(
+                            'Futuras',
+                            _vacinas
+                                .where(
+                                  (v) => VacinasService.isVacinaFutura(
+                                    v,
+                                    idadeMeses,
+                                  ),
+                                )
+                                .length
+                                .toString(),
+                            AppColors.info,
+                          ),
+                        ],
+                      ),
                     ),
-                  ),
 
-                  Expanded(
-                    child: ListView.builder(
-                      itemCount: _vacinas.length,
-                      itemBuilder: (context, index) {
-                        final vacina = _vacinas[index];
+                    Expanded(
+                      child: ListView.builder(
+                        itemCount: _vacinas.length,
+                        itemBuilder: (context, index) {
+                          final vacina = _vacinas[index];
 
-                        final pendente = VacinasService.isVacinaPendente(
-                          vacina,
-                          idadeMeses,
-                          _vacinasAplicadas,
-                        );
+                          final pendente = VacinasService.isVacinaPendente(
+                            vacina,
+                            idadeMeses,
+                            _vacinasAplicadas,
+                          );
 
-                        final futura = VacinasService.isVacinaFutura(
-                          vacina,
-                          idadeMeses,
-                        );
+                          final futura = VacinasService.isVacinaFutura(
+                            vacina,
+                            idadeMeses,
+                          );
 
-                        final aplicada = VacinasService.isVacinaAplicada(
-                          _vacinasAplicadas,
-                          vacina['id'],
-                          vacina['dose'],
-                        );
+                          final aplicada = VacinasService.isVacinaAplicada(
+                            _vacinasAplicadas,
+                            vacina['id'],
+                            vacina['dose'],
+                          );
 
-                        Color cor;
-                        IconData icone;
+                          Color cor;
+                          IconData icone;
 
-                        if (aplicada) {
-                          cor = Colors.green;
-                          icone = Icons.check_circle;
-                        } else if (pendente) {
-                          cor = Colors.orange;
-                          icone = Icons.warning;
-                        } else if (futura) {
-                          cor = Colors.grey;
-                          icone = Icons.schedule;
-                        } else {
-                          cor = Colors.blue;
-                          icone = Icons.info;
-                        }
+                          if (aplicada) {
+                            cor = Colors.green;
+                            icone = Icons.check_circle;
+                          } else if (pendente) {
+                            cor = Colors.orange;
+                            icone = Icons.warning;
+                          } else if (futura) {
+                            cor = Colors.grey;
+                            icone = Icons.schedule;
+                          } else {
+                            cor = Colors.blue;
+                            icone = Icons.info;
+                          }
 
-                        return Container(
-                          margin: const EdgeInsets.symmetric(
-                            horizontal: 16,
-                            vertical: 6,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(16),
-                            boxShadow: [
-                              BoxShadow(
-                                color: AppColors.primaryBlue.withValues(
-                                  alpha: 0.05,
-                                ),
-                                blurRadius: 10,
-                                offset: const Offset(0, 2),
-                              ),
-                            ],
-                          ),
-                          child: ListTile(
-                            contentPadding: const EdgeInsets.symmetric(
+                          return Container(
+                            margin: const EdgeInsets.symmetric(
                               horizontal: 16,
-                              vertical: 8,
+                              vertical: 6,
                             ),
-                            leading: CircleAvatar(
-                              backgroundColor: cor.withValues(alpha: 0.2),
-                              child: Icon(icone, color: cor),
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(16),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.primaryBlue.withValues(
+                                    alpha: 0.05,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
                             ),
-                            title: Text(vacina['nome']),
-                            subtitle: Text(
-                              '${vacina['dose']}ª dose - ${vacina['idade_meses']} meses',
-                            ),
-                            trailing: aplicada
-                                ? Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.symmetric(
-                                          horizontal: 8,
-                                          vertical: 4,
-                                        ),
-                                        decoration: BoxDecoration(
-                                          color: Colors.green.shade50,
-                                          borderRadius: BorderRadius.circular(
-                                            4,
+                            child: ListTile(
+                              contentPadding: const EdgeInsets.symmetric(
+                                horizontal: 16,
+                                vertical: 8,
+                              ),
+                              leading: CircleAvatar(
+                                backgroundColor: cor.withValues(alpha: 0.2),
+                                child: Icon(icone, color: cor),
+                              ),
+                              title: Text(vacina['nome']),
+                              subtitle: Text(
+                                '${vacina['dose']}ª dose - ${vacina['idade_meses']} meses',
+                              ),
+                              trailing: aplicada
+                                  ? Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Container(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 8,
+                                            vertical: 4,
                                           ),
-                                        ),
-                                        child: Text(
-                                          _getDataAplicacao(vacina),
-                                          style: TextStyle(
-                                            fontSize: 12,
-                                            color: Colors.green.shade700,
-                                            fontWeight: FontWeight.bold,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 4),
-                                      Tooltip(
-                                        message: 'Editar data da aplicação',
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.edit,
-                                            color: Colors.orange,
-                                          ),
-                                          onPressed: () async {
-                                            final aplicacao =
-                                                VacinasService.getAplicacao(
-                                                  _vacinasAplicadas,
-                                                  vacina,
-                                                );
-
-                                            if (aplicacao != null) {
-                                              await _editarDataAplicacao(
-                                                aplicacao,
-                                              );
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                      Tooltip(
-                                        message: 'Excluir aplicação',
-                                        child: IconButton(
-                                          icon: const Icon(
-                                            Icons.delete,
-                                            color: Colors.red,
-                                          ),
-                                          onPressed: () async {
-                                            final aplicacao =
-                                                VacinasService.getAplicacao(
-                                                  _vacinasAplicadas,
-                                                  vacina,
-                                                );
-
-                                            if (aplicacao != null) {
-                                              await _excluirAplicacao(
-                                                aplicacao['id'],
-                                              );
-                                            }
-                                          },
-                                        ),
-                                      ),
-                                    ],
-                                  )
-                                : (pendente
-                                      ? ElevatedButton(
-                                          onPressed: () {
-                                            Navigator.push(
-                                              context,
-                                              MaterialPageRoute(
-                                                builder: (context) =>
-                                                    RegistrarVacinaScreen(
-                                                      criancaId:
-                                                          widget.crianca['id'],
-                                                      vacina: vacina,
-                                                      dataNascimentoCrianca: widget
-                                                          .crianca['data_nascimento'],
-                                                    ),
-                                              ),
-                                            ).then((_) => _carregarDados());
-                                          },
-                                          style: ElevatedButton.styleFrom(
-                                            backgroundColor:
-                                                AppColors.primaryBlue,
-                                            foregroundColor: Colors.white,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
+                                          decoration: BoxDecoration(
+                                            color: Colors.green.shade50,
+                                            borderRadius: BorderRadius.circular(
+                                              4,
                                             ),
                                           ),
-                                          child: const Text(
-                                            'Aplicar',
+                                          child: Text(
+                                            _getDataAplicacao(vacina),
                                             style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.green.shade700,
                                               fontWeight: FontWeight.bold,
                                             ),
                                           ),
-                                        )
-                                      : null),
-                            onTap: () {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (context) => VacinaDetalhesScreen(
-                                    vacina: vacina,
-                                    crianca: widget.crianca,
-                                    aplicada: aplicada,
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Tooltip(
+                                          message: 'Editar data da aplicação',
+                                          child: IconButton(
+                                            icon: const Icon(
+                                              Icons.edit,
+                                              color: Colors.orange,
+                                            ),
+                                            onPressed: () async {
+                                              final aplicacao =
+                                                  VacinasService.getAplicacao(
+                                                    _vacinasAplicadas,
+                                                    vacina,
+                                                  );
+
+                                              if (aplicacao != null) {
+                                                await _editarDataAplicacao(
+                                                  aplicacao,
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                        Tooltip(
+                                          message: 'Excluir aplicação',
+                                          child: IconButton(
+                                            icon: const Icon(
+                                              Icons.delete,
+                                              color: Colors.red,
+                                            ),
+                                            onPressed: () async {
+                                              final aplicacao =
+                                                  VacinasService.getAplicacao(
+                                                    _vacinasAplicadas,
+                                                    vacina,
+                                                  );
+
+                                              if (aplicacao != null) {
+                                                await _excluirAplicacao(
+                                                  aplicacao['id'],
+                                                );
+                                              }
+                                            },
+                                          ),
+                                        ),
+                                      ],
+                                    )
+                                  : (pendente
+                                        ? ElevatedButton(
+                                            onPressed: () {
+                                              Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (context) =>
+                                                      RegistrarVacinaScreen(
+                                                        criancaId: widget
+                                                            .crianca['id'],
+                                                        vacina: vacina,
+                                                        dataNascimentoCrianca:
+                                                            widget
+                                                                .crianca['data_nascimento'],
+                                                      ),
+                                                ),
+                                              ).then((_) => _carregarDados());
+                                            },
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor:
+                                                  AppColors.primaryBlue,
+                                              foregroundColor: Colors.white,
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(12),
+                                              ),
+                                            ),
+                                            child: const Text(
+                                              'Aplicar',
+                                              style: TextStyle(
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          )
+                                        : null),
+                              onTap: () {
+                                Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (context) => VacinaDetalhesScreen(
+                                      vacina: vacina,
+                                      crianca: widget.crianca,
+                                      aplicada: aplicada,
+                                    ),
                                   ),
-                                ),
-                              ).then((atualizar) {
-                                if (atualizar == true) {
-                                  _carregarDados();
-                                }
-                              });
-                            },
-                          ),
-                        );
-                      },
+                                ).then((atualizar) {
+                                  if (atualizar == true) {
+                                    _carregarDados();
+                                  }
+                                });
+                              },
+                            ),
+                          );
+                        },
+                      ),
                     ),
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

@@ -338,89 +338,112 @@ class _HomeTabState extends State<HomeTab> {
                             ],
                           ),
                         ),
-                        trailing: SizedBox(
-                          width: 120,
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: [
-                              // VER
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.backgroundGradientStart,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.visibility,
-                                    size: 20,
-                                    color: AppColors.primaryBlue,
-                                  ),
-                                  tooltip: 'Ver carteira',
-                                  onPressed: () {
-                                    Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) =>
-                                            CriancaDetalhesScreen(
-                                              crianca: crianca,
-                                            ),
-                                      ),
-                                    ).then((_) => _carregarDados());
-                                  },
-                                ),
-                              ),
-
-                              // EDITAR
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.backgroundGradientStart,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.edit,
-                                    size: 20,
-                                    color: Colors.orange,
-                                  ),
-                                  tooltip: 'Editar',
-                                  onPressed: () async {
-                                    final resultado = await Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                        builder: (context) => EditChildScreen(
-                                          criancaId: crianca['id'],
-                                          nomeAtual: crianca['nome'],
-                                          dataAtual:
-                                              crianca['data_nascimento'] ?? '',
-                                        ),
-                                      ),
-                                    );
-                                    if (resultado == true) {
-                                      await _carregarDados();
-                                    }
-                                  },
-                                ),
-                              ),
-
-                              // EXCLUIR
-                              Container(
-                                decoration: BoxDecoration(
-                                  color: AppColors.backgroundGradientStart,
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                                child: IconButton(
-                                  icon: const Icon(
-                                    Icons.delete,
-                                    size: 20,
-                                    color: Colors.red,
-                                  ),
-                                  tooltip: 'Excluir',
-                                  onPressed: () =>
-                                      _excluirCrianca(crianca['id']),
-                                ),
-                              ),
-                            ],
+                        trailing: PopupMenuButton<String>(
+                          tooltip: 'Clique para mais opções',
+                          offset: const Offset(0, 40),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
                           ),
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: AppColors.backgroundGradientStart,
+                              borderRadius: BorderRadius.circular(20),
+                            ),
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  'Opções',
+                                  style: TextStyle(
+                                    color: AppColors.primaryBlue,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                                SizedBox(width: 4),
+                                Icon(
+                                  Icons.arrow_drop_down,
+                                  color: AppColors.primaryBlue,
+                                  size: 16,
+                                ),
+                              ],
+                            ),
+                          ),
+                          onSelected: (value) async {
+                            if (value == 'view') {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) =>
+                                      CriancaDetalhesScreen(crianca: crianca),
+                                ),
+                              ).then((_) => _carregarDados());
+                            } else if (value == 'edit') {
+                              final resultado = await Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => EditChildScreen(
+                                    criancaId: crianca['id'],
+                                    nomeAtual: crianca['nome'],
+                                    dataAtual: crianca['data_nascimento'] ?? '',
+                                  ),
+                                ),
+                              );
+                              if (resultado == true) {
+                                await _carregarDados();
+                              }
+                            } else if (value == 'delete') {
+                              _excluirCrianca(crianca['id']);
+                            }
+                          },
+                          itemBuilder: (context) => [
+                            const PopupMenuItem(
+                              value: 'view',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.visibility,
+                                    color: AppColors.primaryBlue,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 12),
+                                  Text('Ver carteira'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'edit',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.edit,
+                                    color: Colors.orange,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 12),
+                                  Text('Editar'),
+                                ],
+                              ),
+                            ),
+                            const PopupMenuItem(
+                              value: 'delete',
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.delete,
+                                    color: Colors.red,
+                                    size: 20,
+                                  ),
+                                  SizedBox(width: 12),
+                                  Text('Excluir'),
+                                ],
+                              ),
+                            ),
+                          ],
                         ),
                       ),
                     );

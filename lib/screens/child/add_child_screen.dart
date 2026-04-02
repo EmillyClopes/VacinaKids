@@ -75,51 +75,53 @@ class _AddChildScreenState extends State<AddChildScreen> {
         decoration: const BoxDecoration(
           gradient: AppGradients.backgroundGradient,
         ),
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: AppDecorations.cardDecoration,
-            child: Column(
-          children: [
-            TextField(
-              controller: _nomeController,
-              decoration: AppDecorations.inputDecoration(
-                label: 'Nome da criança',
-                hint: 'Ex: João da Silva',
-                prefixIcon: Icons.child_care,
-              ),
-            ),
-            const SizedBox(height: 20),
-            // NO FORMULÁRIO:
-            TextFormField(
-              controller: _dataController,
-              decoration: AppDecorations.inputDecoration(
-                label: 'Data de nascimento',
-                hint: 'DD/MM/AAAA',
-                prefixIcon: Icons.cake_outlined,
-              ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [DateInputFormatter()],
-            ),
-            const SizedBox(height: 32),
-            _carregando
-                ? const CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
-                  )
-                : ElevatedButton(
-                    onPressed: _salvar,
-                    style: AppDecorations.primaryButton,
-                    child: Text(
-                      'Salvar Criança',
-                      style: AppTextStyles.buttonText,
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24.0),
+            child: Container(
+              padding: const EdgeInsets.all(24),
+              decoration: AppDecorations.cardDecoration,
+              child: Column(
+                children: [
+                  TextField(
+                    controller: _nomeController,
+                    decoration: AppDecorations.inputDecoration(
+                      label: 'Nome da criança',
+                      hint: 'Ex: João da Silva',
+                      prefixIcon: Icons.child_care,
                     ),
                   ),
-          ],
+                  const SizedBox(height: 20),
+                  // NO FORMULÁRIO:
+                  TextFormField(
+                    controller: _dataController,
+                    decoration: AppDecorations.inputDecoration(
+                      label: 'Data de nascimento',
+                      hint: 'DD/MM/AAAA',
+                      prefixIcon: Icons.cake_outlined,
+                    ),
+                    keyboardType: TextInputType.number,
+                    inputFormatters: [DateInputFormatter()],
+                  ),
+                  const SizedBox(height: 32),
+                  _carregando
+                      ? const CircularProgressIndicator(
+                          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
+                        )
+                      : ElevatedButton(
+                          onPressed: _salvar,
+                          style: AppDecorations.primaryButton,
+                          child: Text(
+                            'Salvar Criança',
+                            style: AppTextStyles.buttonText,
+                          ),
+                        ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
-    ),
-  ),
-);
+    );
   }
 }

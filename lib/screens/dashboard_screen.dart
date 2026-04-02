@@ -4,20 +4,75 @@ import 'profile/profile_screen.dart';
 import 'tabs/home_tab.dart';
 import 'tabs/notifications_tab.dart';
 
+import '../services/auth_service.dart';
+import '../services/criancas_service.dart';
+import '../services/vacinas_service.dart';
+import '../utils/date_utils.dart' as app_date_utils;
+import 'notificacoes.dart';
+
 class DashboardScreen extends StatefulWidget {
-  const DashboardScreen({super.key});
+  final int initialIndex;
+
+  const DashboardScreen({super.key, this.initialIndex = 0});
 
   @override
   State<DashboardScreen> createState() => _DashboardScreenState();
 }
 
 class _DashboardScreenState extends State<DashboardScreen> {
-  int _currentIndex = 0;
+  late int _currentIndex;
   final List<Widget> _tabs = const [
     HomeTab(),
     NotificationsTab(),
     ProfileScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+    _currentIndex = widget.initialIndex;
+    _verificarNotificacoes();
+  }
+
+  Future<void> _verificarNotificacoes() async {
+    await NotificationService.requestPermission();
+
+    final user = AuthService().usuarioAtual;
+    if (user == null) return;
+
+    try {
+      final criancas = await CriancasService().getCriancas(user.id);
+      final todasVacinas = await VacinasService().getVacinas();
+      final vacinasService = VacinasService();
+
+      int totalPendentes = 0;
+
+      for (var crianca in criancas) {
+        final idadeMeses = app_date_utils.DateUtils.calculateAgeInMonths(
+            crianca['data_nascimento'] ?? '');
+        final vacinasAplicadas =
+            await vacinasService.getVacinasAplicadas(crianca['id']);
+
+        for (var vacina in todasVacinas) {
+          if (VacinasService.isVacinaPendente(
+              vacina, idadeMeses, vacinasAplicadas)) {
+            totalPendentes++;
+          }
+        }
+      }
+
+      if (totalPendentes > 0) {
+        await NotificationService.showNotification(
+          id: 0,
+          title: 'Aviso de Vacinação!',
+          body:
+              'Há $totalPendentes vacina(s) pendente(s) ou atrasada(s). Clique para ver as pendências!',
+        );
+      }
+    } catch (e) {
+      debugPrint('Erro ao verificar notificacoes: $e');
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,7 +120,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             BottomNavigationBarItem(
               icon: Icon(Icons.notifications_none_outlined),
               activeIcon: Icon(Icons.notifications),
-              label: 'Notificações',
+              label: 'Lembretes',
             ),
             BottomNavigationBarItem(
               icon: Icon(Icons.person_outline),

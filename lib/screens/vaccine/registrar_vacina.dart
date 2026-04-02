@@ -128,118 +128,145 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Card(
-              elevation: 2,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Padding(
+            Expanded(
+              child: SingleChildScrollView(
                 padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
-                      'Vacina',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey,
+                    Card(
+                      elevation: 2,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
                       ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      widget.vacina['nome'],
-                      style: const TextStyle(
-                        fontSize: 22,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: Colors.blue.shade50,
-                        borderRadius: BorderRadius.circular(4),
-                      ),
-                      child: Text(
-                        '${widget.vacina['dose']}ª dose - ${widget.vacina['idade_meses']} meses',
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.blue.shade700,
+                      child: Padding(
+                        padding: const EdgeInsets.all(16),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              'Vacina',
+                              style: TextStyle(
+                                fontSize: 14,
+                                color: Colors.grey,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              widget.vacina['nome'],
+                              style: const TextStyle(
+                                fontSize: 22,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            const SizedBox(height: 8),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 8,
+                                vertical: 4,
+                              ),
+                              decoration: BoxDecoration(
+                                color: Colors.blue.shade50,
+                                borderRadius: BorderRadius.circular(4),
+                              ),
+                              child: Text(
+                                '${widget.vacina['dose']}ª dose - ${widget.vacina['idade_meses']} meses',
+                                style: TextStyle(
+                                  fontSize: 14,
+                                  color: Colors.blue.shade700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+                    ),
+                    
+                    const SizedBox(height: 20),
+                    
+                    const Text(
+                      'Data da aplicação',
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 8),
+                    
+                    TextFormField(
+                      controller: _dataController,
+                      decoration: InputDecoration(
+                        labelText: 'DD/MM/AAAA',
+                        hintText: 'DD/MM/AAAA',
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        enabledBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide(color: Colors.grey.shade300),
+                        ),
+                        focusedBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.blue, width: 2),
+                        ),
+                        errorBorder: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: const BorderSide(color: Colors.red),
+                        ),
+                        prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
+                        filled: true,
+                        fillColor: Colors.grey.shade50,
+                        labelStyle: const TextStyle(color: Colors.blue),
+                        hintStyle: TextStyle(color: Colors.grey.shade400),
+                        errorText: _erroData,
+                        errorStyle: const TextStyle(color: Colors.red),
+                      ),
+                      keyboardType: TextInputType.number,
+                      inputFormatters: [DateInputFormatter()],
+                      onChanged: (value) => _validarData(),
                     ),
                   ],
                 ),
               ),
             ),
             
-            const SizedBox(height: 20),
-            
-            const Text(
-              'Data da aplicação',
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 8),
-            
-            TextFormField(
-              controller: _dataController,
-              decoration: InputDecoration(
-                labelText: 'DD/MM/AAAA',
-                hintText: 'DD/MM/AAAA',
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
                 ),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide(color: Colors.grey.shade300),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.blue, width: 2),
-                ),
-                errorBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: const BorderSide(color: Colors.red),
-                ),
-                prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
-                filled: true,
-                fillColor: Colors.grey.shade50,
-                labelStyle: const TextStyle(color: Colors.blue),
-                hintStyle: TextStyle(color: Colors.grey.shade400),
-                errorText: _erroData,
-                errorStyle: const TextStyle(color: Colors.red),
-              ),
-              keyboardType: TextInputType.number,
-              inputFormatters: [DateInputFormatter()],
-              onChanged: (value) => _validarData(),
-            ),
-            
-            const Spacer(),
-            
-            _carregando
-                ? const Center(child: CircularProgressIndicator())
-                : ElevatedButton(
-                    onPressed: _registrar,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.green,
-                      minimumSize: const Size(double.infinity, 50),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    child: const Text(
-                      'CONFIRMAR REGISTRO',
-                      style: TextStyle(fontSize: 16, color: Colors.white),
-                    ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withValues(alpha: 0.2),
+                    spreadRadius: 2,
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
                   ),
+                ],
+              ),
+              child: SafeArea(
+                top: false,
+                child: _carregando
+                    ? const Center(child: CircularProgressIndicator())
+                    : ElevatedButton(
+                        onPressed: _registrar,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          minimumSize: const Size(double.infinity, 50),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text(
+                          'CONFIRMAR REGISTRO',
+                          style: TextStyle(fontSize: 16, color: Colors.white),
+                        ),
+                      ),
+              ),
+            ),
           ],
         ),
       ),

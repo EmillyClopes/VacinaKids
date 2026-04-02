@@ -48,219 +48,235 @@ class _VacinaDetalhesScreenState extends State<VacinaDetalhesScreen> {
         backgroundColor: Colors.blue,
         foregroundColor: Colors.white,
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
+      body: SafeArea(
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card principal da vacina
-            Card(
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // Nome e dose
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.shade50,
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Icon(
-                            Icons.medical_services,
-                            size: 32,
-                            color: Colors.blue.shade700,
-                          ),
-                        ),
-                        const SizedBox(width: 16),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                vacina['nome'],
-                                style: const TextStyle(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Container(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 4,
-                                ),
-                                decoration: BoxDecoration(
-                                  color: vacina['dose'] == 1 
-                                      ? Colors.green.shade50 
-                                      : Colors.orange.shade50,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                                child: Text(
-                                  '${vacina['dose']}ª Dose',
-                                  style: TextStyle(
-                                    color: vacina['dose'] == 1 
-                                        ? Colors.green.shade700 
-                                        : Colors.orange.shade700,
-                                    fontWeight: FontWeight.bold,
+                    // Card principal da vacina
+                    Card(
+                      elevation: 4,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.all(20),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            // Nome e dose
+                            Row(
+                              children: [
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: Colors.blue.shade50,
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  child: Icon(
+                                    Icons.medical_services,
+                                    size: 32,
+                                    color: Colors.blue.shade700,
                                   ),
                                 ),
+                                const SizedBox(width: 16),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(
+                                        vacina['nome'],
+                                        style: const TextStyle(
+                                          fontSize: 24,
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                      const SizedBox(height: 4),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 8,
+                                          vertical: 4,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: vacina['dose'] == 1 
+                                              ? Colors.green.shade50 
+                                              : Colors.orange.shade50,
+                                          borderRadius: BorderRadius.circular(4),
+                                        ),
+                                        child: Text(
+                                          '${vacina['dose']}ª Dose',
+                                          style: TextStyle(
+                                            color: vacina['dose'] == 1 
+                                                ? Colors.green.shade700 
+                                                : Colors.orange.shade700,
+                                            fontWeight: FontWeight.bold,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                            
+                            const SizedBox(height: 24),
+                            
+                            // Informações detalhadas
+                            _buildInfoSection(
+                              'Idade recomendada',
+                              app_date.DateUtils.formatAgeMonths(vacina['idade_meses'] ?? 0),
+                              Icons.timer,
+                            ),
+                            
+                            const Divider(height: 24),
+                            
+                            // Descrição da vacina
+                            _buildInfoSection(
+                              'Descrição',
+                              vacina['descricao'] ?? 'Sem descrição disponível',
+                              Icons.description,
+                              isLarge: true,
+                            ),
+                            
+                            if (vacina['contraindicacoes'] != null) ...[
+                              const Divider(height: 24),
+                              _buildInfoSection(
+                                'Contraindicações',
+                                vacina['contraindicacoes'],
+                                Icons.warning,
+                                isLarge: true,
+                                cor: Colors.orange,
                               ),
                             ],
-                          ),
+                            
+                            if (vacina['observacoes'] != null) ...[
+                              const Divider(height: 24),
+                              _buildInfoSection(
+                                'Observações',
+                                vacina['observacoes'],
+                                Icons.info,
+                                isLarge: true,
+                                cor: Colors.blue,
+                              ),
+                            ],
+                          ],
                         ),
-                      ],
-                    ),
-                    
-                    const SizedBox(height: 24),
-                    
-                    // Informações detalhadas
-                    _buildInfoSection(
-                      'Idade recomendada',
-                      app_date.DateUtils.formatAgeMonths(vacina['idade_meses'] ?? 0),
-                      Icons.timer,
-                    ),
-                    
-                    const Divider(height: 24),
-                    
-                    // Descrição da vacina
-                    _buildInfoSection(
-                      'Descrição',
-                      vacina['descricao'] ?? 'Sem descrição disponível',
-                      Icons.description,
-                      isLarge: true,
-                    ),
-                    
-                    if (vacina['contraindicacoes'] != null) ...[
-                      const Divider(height: 24),
-                      _buildInfoSection(
-                        'Contraindicações',
-                        vacina['contraindicacoes'],
-                        Icons.warning,
-                        isLarge: true,
-                        cor: Colors.orange,
                       ),
-                    ],
-                    
-                    if (vacina['observacoes'] != null) ...[
-                      const Divider(height: 24),
-                      _buildInfoSection(
-                        'Observações',
-                        vacina['observacoes'],
-                        Icons.info,
-                        isLarge: true,
-                        cor: Colors.blue,
-                      ),
-                    ],
+                    ),
                   ],
                 ),
               ),
             ),
-            
-            const Spacer(),
             
             // Status e botão de ação
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: const BorderRadius.only(
+                  topLeft: Radius.circular(20),
+                  topRight: Radius.circular(20),
+                ),
                 boxShadow: [
                   BoxShadow(
                     color: Colors.grey.withValues(alpha: 0.2),
                     spreadRadius: 2,
-                    blurRadius: 5,
-                    offset: const Offset(0, -2),
+                    blurRadius: 10,
+                    offset: const Offset(0, -5),
                   ),
                 ],
               ),
-              child: Row(
-                children: [
-                  // Status
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text(
-                          'Status',
-                          style: TextStyle(
-                            fontSize: 14,
-                            color: Colors.grey,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Row(
-                          children: [
-                            Container(
-                              width: 12,
-                              height: 12,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: widget.aplicada 
-                                    ? Colors.green 
-                                    : Colors.orange,
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text(
-                              widget.aplicada 
-                                  ? 'Vacina aplicada' 
-                                  : 'Pendente',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: widget.aplicada 
-                                    ? Colors.green 
-                                    : Colors.orange,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                  
-                  // Botão de aplicar (se não aplicada)
-                  if (!widget.aplicada)
-                    ElevatedButton.icon(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (context) => RegistrarVacinaScreen(
-                              criancaId: widget.crianca['id'],
-                              vacina: widget.vacina,
-                              dataNascimentoCrianca: widget.crianca['data_nascimento'],
+              child: SafeArea(
+                top: false,
+                child: Row(
+                  children: [
+                    // Status
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text(
+                            'Status',
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: Colors.grey,
                             ),
                           ),
-                        ).then((registrou) {
-                          if (registrou == true) {
-                            Navigator.pop(context, true); // Volta e atualiza
-                          }
-                        });
-                      },
-                      icon: const Icon(Icons.check_circle),
-                      label: const Text('Aplicar Vacina'),
-                      style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
-                        foregroundColor: Colors.white,
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 20,
-                          vertical: 12,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
-                        ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Container(
+                                width: 12,
+                                height: 12,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: widget.aplicada 
+                                      ? Colors.green 
+                                      : Colors.orange,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  widget.aplicada 
+                                      ? 'Vacina aplicada' 
+                                      : 'Pendente',
+                                  style: TextStyle(
+                                    fontSize: 16,
+                                    fontWeight: FontWeight.bold,
+                                    color: widget.aplicada 
+                                        ? Colors.green 
+                                        : Colors.orange,
+                                  ),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ),
-                ],
+                    
+                    // Botão de aplicar (se não aplicada)
+                    if (!widget.aplicada)
+                      ElevatedButton.icon(
+                        onPressed: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (context) => RegistrarVacinaScreen(
+                                criancaId: widget.crianca['id'],
+                                vacina: widget.vacina,
+                                dataNascimentoCrianca: widget.crianca['data_nascimento'],
+                              ),
+                            ),
+                          ).then((registrou) {
+                            if (registrou == true) {
+                              Navigator.pop(context, true); // Volta e atualiza
+                            }
+                          });
+                        },
+                        icon: const Icon(Icons.check_circle),
+                        label: const Text('Aplicar Vacina'),
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.green,
+                          foregroundColor: Colors.white,
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 12,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
           ],
