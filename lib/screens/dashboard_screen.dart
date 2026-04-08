@@ -94,7 +94,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
         );
 
         // Opcional: mostrar um alerta imediato
-        // await NotificationService.showNotification(...)
+        await NotificationService.showNotification(
+          id: 3,
+          title: 'Lembrete de Vacinação!',
+          body:
+              'Há $totalPendentes vacina(s) pendente(s). Acesse a aba Lembretes para verificar!',
+        );
       } else {
         // Se não há pendências, garante que não haverá lembretes incomodando
         await NotificationService.notificationsPlugin.cancelAll();
