@@ -10,6 +10,9 @@ import '../services/vacinas_service.dart';
 import '../utils/date_utils.dart' as app_date_utils;
 import 'notificacoes.dart';
 
+/// [DashboardScreen] é o contêiner principal após o usuário fazer login.
+/// Ele possui uma barra de navegação inferior (BottomNavigationBar) que
+/// permite a troca entre as abas: Início (Home), Lembretes (Notificações) e Perfil.
 class DashboardScreen extends StatefulWidget {
   final int initialIndex;
 
@@ -35,6 +38,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   Future<void> _verificarNotificacoes() async {
+    // Solicita a permissão do usuário no aparelho celular (Android/iOS) para
+    // exibir push notifications locais (um balão de aviso na tela).
     await NotificationService.requestPermission();
 
     final user = AuthService().usuarioAtual;
@@ -49,25 +54,50 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
       for (var crianca in criancas) {
         final idadeMeses = app_date_utils.DateUtils.calculateAgeInMonths(
-            crianca['data_nascimento'] ?? '');
-        final vacinasAplicadas =
-            await vacinasService.getVacinasAplicadas(crianca['id']);
+          crianca['data_nascimento'] ?? '',
+        );
+        final vacinasAplicadas = await vacinasService.getVacinasAplicadas(
+          crianca['id'],
+        );
 
         for (var vacina in todasVacinas) {
           if (VacinasService.isVacinaPendente(
-              vacina, idadeMeses, vacinasAplicadas)) {
+            vacina,
+            idadeMeses,
+            vacinasAplicadas,
+          )) {
             totalPendentes++;
           }
         }
       }
 
       if (totalPendentes > 0) {
-        await NotificationService.showNotification(
-          id: 0,
-          title: 'Aviso de Vacinação!',
+        // Cancela agendamentos anteriores para não enviar alertas duplicados.
+        await NotificationService.notificationsPlugin.cancelAll();
+
+        // Agenda um lembrete para daqui a 3 dias (o app pode estar fechado)
+        await NotificationService.scheduleNotification(
+          id: 1,
+          title: 'Lembrete de Vacinação!',
           body:
-              'Há $totalPendentes vacina(s) pendente(s) ou atrasada(s). Clique para ver as pendências!',
+              'Há $totalPendentes vacina(s) pendente(s). Acesse a aba Lembretes para verificar!',
+          scheduledDate: DateTime.now().add(const Duration(days: 3)),
         );
+
+        // Agenda outro lembrete para daqui a 7 dias
+        await NotificationService.scheduleNotification(
+          id: 2,
+          title: 'Não se esqueça das vacinas!',
+          body:
+              'Mantenha a saúde das suas crianças em dia. Você tem pendências na carteirinha.',
+          scheduledDate: DateTime.now().add(const Duration(days: 7)),
+        );
+
+        // Opcional: mostrar um alerta imediato
+        // await NotificationService.showNotification(...)
+      } else {
+        // Se não há pendências, garante que não haverá lembretes incomodando
+        await NotificationService.notificationsPlugin.cancelAll();
       }
     } catch (e) {
       debugPrint('Erro ao verificar notificacoes: $e');
@@ -83,7 +113,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
           gradient: AppGradients.backgroundGradient,
         ),
         child: SafeArea(
-          child: IndexedStack(index: _currentIndex, children: _tabs),
+          // Removido o IndexedStack e substituído pelo Widget da aba atual.
+          // Dessa forma, toda vez que clicamos em um botão na barra inferior,
+          // o evento de initState() roda novamente e busca os dados atuais.
+          child: _tabs[_currentIndex],
         ),
       ),
       bottomNavigationBar: Container(

@@ -66,15 +66,11 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Editar data da aplicação'),
-        content: TextField(
+        content: DatePickerField(
           controller: dataController,
-          decoration: const InputDecoration(
-            labelText: 'Data da aplicação',
-            hintText: 'DD/MM/AAAA',
-            border: OutlineInputBorder(),
-          ),
-          keyboardType: TextInputType.number,
-          inputFormatters: [DateInputFormatter()],
+          label: 'Data da aplicação',
+          firstDate: DateTime(2000),
+          lastDate: DateTime.now(),
         ),
         actions: [
           TextButton(
@@ -360,72 +356,87 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                                 '${vacina['dose']}ª dose - ${vacina['idade_meses']} meses',
                               ),
                               trailing: aplicada
-                                  ? Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 4,
+                                  ? PopupMenuButton<String>(
+                                      tooltip: 'Alterar aplicação',
+                                      offset: const Offset(0, 40),
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 10,
+                                          vertical: 6,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          color: Colors.green.shade50,
+                                          borderRadius: BorderRadius.circular(20),
+                                          border: Border.all(
+                                            color: Colors.green.shade200,
                                           ),
-                                          decoration: BoxDecoration(
-                                            color: Colors.green.shade50,
-                                            borderRadius: BorderRadius.circular(
-                                              4,
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            Text(
+                                              _getDataAplicacao(vacina),
+                                              style: TextStyle(
+                                                fontSize: 12,
+                                                color: Colors.green.shade700,
+                                                fontWeight: FontWeight.bold,
+                                              ),
                                             ),
-                                          ),
-                                          child: Text(
-                                            _getDataAplicacao(vacina),
-                                            style: TextStyle(
-                                              fontSize: 12,
+                                            const SizedBox(width: 4),
+                                            Icon(
+                                              Icons.arrow_drop_down,
                                               color: Colors.green.shade700,
-                                              fontWeight: FontWeight.bold,
+                                              size: 16,
                                             ),
+                                          ],
+                                        ),
+                                      ),
+                                      onSelected: (value) async {
+                                        final aplicacao =
+                                            VacinasService.getAplicacao(
+                                          _vacinasAplicadas,
+                                          vacina,
+                                        );
+
+                                        if (aplicacao != null) {
+                                          if (value == 'edit') {
+                                            await _editarDataAplicacao(aplicacao);
+                                          } else if (value == 'delete') {
+                                            await _excluirAplicacao(
+                                                aplicacao['id']);
+                                          }
+                                        }
+                                      },
+                                      itemBuilder: (context) => [
+                                        const PopupMenuItem(
+                                          value: 'edit',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.edit,
+                                                color: Colors.orange,
+                                                size: 20,
+                                              ),
+                                              SizedBox(width: 12),
+                                              Text('Editar data'),
+                                            ],
                                           ),
                                         ),
-                                        const SizedBox(width: 4),
-                                        Tooltip(
-                                          message: 'Editar data da aplicação',
-                                          child: IconButton(
-                                            icon: const Icon(
-                                              Icons.edit,
-                                              color: Colors.orange,
-                                            ),
-                                            onPressed: () async {
-                                              final aplicacao =
-                                                  VacinasService.getAplicacao(
-                                                    _vacinasAplicadas,
-                                                    vacina,
-                                                  );
-
-                                              if (aplicacao != null) {
-                                                await _editarDataAplicacao(
-                                                  aplicacao,
-                                                );
-                                              }
-                                            },
-                                          ),
-                                        ),
-                                        Tooltip(
-                                          message: 'Excluir aplicação',
-                                          child: IconButton(
-                                            icon: const Icon(
-                                              Icons.delete,
-                                              color: Colors.red,
-                                            ),
-                                            onPressed: () async {
-                                              final aplicacao =
-                                                  VacinasService.getAplicacao(
-                                                    _vacinasAplicadas,
-                                                    vacina,
-                                                  );
-
-                                              if (aplicacao != null) {
-                                                await _excluirAplicacao(
-                                                  aplicacao['id'],
-                                                );
-                                              }
-                                            },
+                                        const PopupMenuItem(
+                                          value: 'delete',
+                                          child: Row(
+                                            children: [
+                                              Icon(
+                                                Icons.delete,
+                                                color: Colors.red,
+                                                size: 20,
+                                              ),
+                                              SizedBox(width: 12),
+                                              Text('Excluir aplicação'),
+                                            ],
                                           ),
                                         ),
                                       ],

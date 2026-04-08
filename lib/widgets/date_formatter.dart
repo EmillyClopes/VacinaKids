@@ -1,29 +1,55 @@
-import 'package:flutter/services.dart';
+import 'package:flutter/material.dart';
+import '../utils/date_utils.dart' as meu;
+import '../styles/app_styles.dart';
 
-class DateInputFormatter extends TextInputFormatter {
+/// Widget centralizado que carrega o DatePicker e possui formatação automática
+class DatePickerField extends StatelessWidget {
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final IconData prefixIcon;
+  final String? errorText;
+  final DateTime? firstDate;
+  final DateTime? lastDate;
+  final VoidCallback? onChanged;
+
+  const DatePickerField({
+    super.key,
+    required this.controller,
+    required this.label,
+    this.hint = 'DD/MM/AAAA',
+    this.prefixIcon = Icons.cake_outlined,
+    this.errorText,
+    this.firstDate,
+    this.lastDate,
+    this.onChanged,
+  });
+
   @override
-  TextEditingValue formatEditUpdate(
-    TextEditingValue oldValue,
-    TextEditingValue newValue,
-  ) {
-    // Remove tudo que não é dígito
-    String text = newValue.text.replaceAll(RegExp(r'[^0-9]'), '');
-    
-    if (text.isEmpty) return newValue;
-    
-    // Limita a 8 dígitos
-    if (text.length > 8) text = text.substring(0, 8);
-    
-    // Aplica a máscara DD/MM/AAAA
-    StringBuffer newText = StringBuffer();
-    for (int i = 0; i < text.length; i++) {
-      if (i == 2 || i == 4) newText.write('/');
-      newText.write(text[i]);
-    }
-    
-    return TextEditingValue(
-      text: newText.toString(),
-      selection: TextSelection.collapsed(offset: newText.length),
+  Widget build(BuildContext context) {
+    return TextFormField(
+      controller: controller,
+      readOnly: true,
+      onTap: () async {
+        final dataStr = await meu.DateUtils.pickDate(
+          context,
+          initialDateStr: controller.text,
+          firstDate: firstDate,
+          lastDate: lastDate,
+          helpText: label,
+        );
+        if (dataStr != null) {
+          controller.text = dataStr;
+          if (onChanged != null) onChanged!();
+        }
+      },
+      decoration: AppDecorations.inputDecoration(
+        label: label,
+        hint: hint,
+        prefixIcon: prefixIcon,
+      ).copyWith(
+        errorText: errorText, // Aproveitamos o nosso estilo e injetamos o texto de erro!
+      ),
     );
   }
 }

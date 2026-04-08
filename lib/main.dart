@@ -6,6 +6,10 @@ import 'screens/auth/login_screen.dart';
 import 'screens/notificacoes.dart';
 import 'styles/app_styles.dart';
 
+/// Este arquivo é o ponto de entrada principal do projeto VacinaKids.
+/// Aqui inicializamos o framework do Flutter, carregamos variáveis de ambiente,
+/// iniciamos o Supabase (nosso banco de dados e autenticação) e configuramos
+/// as notificações locais antes de renderizar a primeira tela.
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
@@ -27,6 +31,7 @@ void main() async {
 
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
+// Classe raiz do aplicativo, onde definimos as configurações de tema (Cores, Fontes) e a tela inicial.
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
 

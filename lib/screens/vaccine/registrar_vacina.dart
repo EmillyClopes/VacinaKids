@@ -193,37 +193,13 @@ class _RegistrarVacinaScreenState extends State<RegistrarVacinaScreen> {
                     ),
                     const SizedBox(height: 8),
                     
-                    TextFormField(
+                    DatePickerField(
                       controller: _dataController,
-                      decoration: InputDecoration(
-                        labelText: 'DD/MM/AAAA',
-                        hintText: 'DD/MM/AAAA',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Colors.grey.shade300),
-                        ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.blue, width: 2),
-                        ),
-                        errorBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(color: Colors.red),
-                        ),
-                        prefixIcon: const Icon(Icons.calendar_today, color: Colors.blue),
-                        filled: true,
-                        fillColor: Colors.grey.shade50,
-                        labelStyle: const TextStyle(color: Colors.blue),
-                        hintStyle: TextStyle(color: Colors.grey.shade400),
-                        errorText: _erroData,
-                        errorStyle: const TextStyle(color: Colors.red),
-                      ),
-                      keyboardType: TextInputType.number,
-                      inputFormatters: [DateInputFormatter()],
-                      onChanged: (value) => _validarData(),
+                      label: 'Data da aplicação',
+                      firstDate: DateTime(2000),
+                      lastDate: DateTime.now(),
+                      errorText: _erroData,
+                      onChanged: () => _validarData(),
                     ),
                   ],
                 ),

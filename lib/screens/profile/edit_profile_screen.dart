@@ -223,13 +223,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                               teclado: TextInputType.emailAddress,
                             ),
 
-                            campoTexto(
+                            DatePickerField(
                               controller: dataController,
                               label: "Data de nascimento",
-                              hint: "00/00/0000",
-                              icon: Icons.cake_outlined,
-                              teclado: TextInputType.number,
-                              formatters: [DateInputFormatter()],
                             ),
 
                             const SizedBox(height: 10),

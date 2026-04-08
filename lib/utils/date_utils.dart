@@ -1,3 +1,4 @@
+import 'package:flutter/material.dart';
 
 class DateUtils {
   // ==================== FORMATAÇÃO ====================
@@ -204,6 +205,44 @@ class DateUtils {
     } catch (_) {
       return false;
     }
+  }
+
+  // ==================== SELECIONADOR DE DATA (UI) ====================
+
+  /// Exibe o calendário nativo de forma simplificada e retorna a data formatada
+  static Future<String?> pickDate(
+    BuildContext context, {
+    String? initialDateStr,
+    DateTime? firstDate,
+    DateTime? lastDate,
+    String? helpText,
+  }) async {
+    DateTime initial = DateTime.now();
+    if (initialDateStr != null && initialDateStr.length == 10) {
+      try {
+        final partes = initialDateStr.split('/');
+        if (partes.length == 3) {
+          initial = DateTime(
+            int.parse(partes[2]),
+            int.parse(partes[1]),
+            int.parse(partes[0]),
+          );
+        }
+      } catch (_) {}
+    }
+
+    final picked = await showDatePicker(
+      context: context,
+      initialDate: initial,
+      firstDate: firstDate ?? DateTime(1900),
+      lastDate: lastDate ?? DateTime.now(),
+      helpText: helpText ?? 'Selecione a data',
+    );
+
+    if (picked != null) {
+      return formatDate(picked);
+    }
+    return null;
   }
 
   // ==================== UTILITÁRIOS ====================

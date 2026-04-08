@@ -169,15 +169,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         const SizedBox(height: 16),
                         
                         // Data de nascimento
-                        TextFormField(
+                        DatePickerField(
                           controller: _dataController,
-                          decoration: AppDecorations.inputDecoration(
-                            label: 'Data de nascimento',
-                            hint: 'DD/MM/AAAA',
-                            prefixIcon: Icons.cake_outlined,
-                          ),
-                          keyboardType: TextInputType.number,
-                          inputFormatters: [DateInputFormatter()],
+                          label: 'Data de nascimento',
                         ),
                         
                         const SizedBox(height: 16),

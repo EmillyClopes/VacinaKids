@@ -93,15 +93,9 @@ class _AddChildScreenState extends State<AddChildScreen> {
                   ),
                   const SizedBox(height: 20),
                   // NO FORMULÁRIO:
-                  TextFormField(
+                  DatePickerField(
                     controller: _dataController,
-                    decoration: AppDecorations.inputDecoration(
-                      label: 'Data de nascimento',
-                      hint: 'DD/MM/AAAA',
-                      prefixIcon: Icons.cake_outlined,
-                    ),
-                    keyboardType: TextInputType.number,
-                    inputFormatters: [DateInputFormatter()],
+                    label: 'Data de nascimento',
                   ),
                   const SizedBox(height: 32),
                   _carregando

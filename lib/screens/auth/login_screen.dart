@@ -54,6 +54,25 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  Future<void> _esqueciSenha() async {
+    if (_emailController.text.isEmpty) {
+      SnackBarUtils.showError(context, 'Digite seu e-mail no campo acima para recuperar a senha');
+      return;
+    }
+    
+    setState(() => _carregando = true);
+    try {
+      await _authService.recuperarSenha(_emailController.text.trim());
+      if (mounted) {
+        SnackBarUtils.showSuccess(context, 'E-mail de recuperação enviado!');
+      }
+    } catch (e) {
+      if (mounted) SnackBarUtils.showError(context, 'Erro. Verifique o e-mail digitado.');
+    } finally {
+      if (mounted) setState(() => _carregando = false);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -140,6 +159,20 @@ class _LoginScreenState extends State<LoginScreen> {
                                 });
                               },
                             ),
+                          ),
+                        ),
+                        
+                        Align(
+                          alignment: Alignment.centerRight,
+                          child: TextButton(
+                            onPressed: _esqueciSenha,
+                            style: TextButton.styleFrom(
+                              foregroundColor: AppColors.primaryBlue,
+                              padding: EdgeInsets.zero,
+                              minimumSize: const Size(50, 30),
+                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                            ),
+                            child: const Text('Esqueceu a senha?'),
                           ),
                         ),
                         
