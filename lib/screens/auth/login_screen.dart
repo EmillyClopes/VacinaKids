@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../services/auth_service.dart';
 import '../../utils/snackbar_utils.dart';
 import '../../styles/app_styles.dart';
 import '../dashboard_screen.dart';
 import 'register_screen.dart';
-import 'reset_password_screen.dart';
 
 // StatefulWidget é usado porque precisamos gerenciar estado (carregamento, visibilidade da senha)
 class LoginScreen extends StatefulWidget {
@@ -33,8 +33,21 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Future<void> _login() async {
-    if (_emailController.text.isEmpty || _senhaController.text.isEmpty) {
-      SnackBarUtils.showError(context, 'Preencha todos os campos');
+    final email = _emailController.text.trim();
+    final senha = _senhaController.text.trim();
+
+    if (email.isEmpty) {
+      SnackBarUtils.showError(context, 'Por favor, informe seu e-mail');
+      return;
+    }
+    // letras de a-z, num de 0-9, _, . | @ obrigatorio, letras e tudo novamente de 2 a 4 caracteres
+    if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(email)) {
+      SnackBarUtils.showError(context, 'Digite um formato de e-mail válido');
+      return;
+    }
+
+    if (senha.isEmpty) {
+      SnackBarUtils.showError(context, 'Por favor, informe sua senha');
       return;
     }
 
@@ -42,11 +55,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       // Chama o serviço de autenticação com email e senha
-      // .trim() remove espaços em branco das extremidades
-      await _authService.login(
-        _emailController.text.trim(),
-        _senhaController.text.trim(),
-      );
+      await _authService.login(email, senha);
 
       // Verifica se o widget ainda está montado antes de atualizar UI
       if (mounted) {
@@ -58,21 +67,20 @@ class _LoginScreenState extends State<LoginScreen> {
           MaterialPageRoute(builder: (context) => const DashboardScreen()),
         );
       }
+    } on AuthException catch (e) {
+      if (e.message.toLowerCase().contains('invalid login credentials')) {
+        SnackBarUtils.showError(
+          context,
+          'E-mail ou senha incorretos. Verifique seus dados.',
+        );
+      } else {
+        SnackBarUtils.showError(context, 'Erro ao fazer login: ${e.message}');
+      }
     } catch (e) {
-      SnackBarUtils.showError(context, 'E-mail ou senha inválidos');
+      SnackBarUtils.showError(context, 'Erro inesperado. Tente novamente.');
     } finally {
       if (mounted) setState(() => _carregando = false);
     }
-  }
-
-  // Função para recuperar senha - redireciona para a tela de reset
-  void _esqueciSenha() {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const ResetPasswordScreen(),
-      ),
-    );
   }
 
   @override
@@ -163,21 +171,6 @@ class _LoginScreenState extends State<LoginScreen> {
                                 });
                               },
                             ),
-                          ),
-                        ),
-
-                        // ----- LINK "ESQUECEU A SENHA?" -----
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: _esqueciSenha,
-                            style: TextButton.styleFrom(
-                              foregroundColor: AppColors.primaryBlue,
-                              padding: EdgeInsets.zero,
-                              minimumSize: const Size(50, 30),
-                              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                            ),
-                            child: const Text('Esqueceu a senha?'),
                           ),
                         ),
 

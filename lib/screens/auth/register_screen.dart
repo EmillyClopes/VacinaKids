@@ -148,7 +148,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           controller: _nomeController,
                           decoration: AppDecorations.inputDecoration(
                             label: 'Nome completo',
-                            hint: 'Como você quer ser chamado',
+                            hint: 'Digite seu nome',
                             prefixIcon: Icons.person_outline,
                           ),
                         ),

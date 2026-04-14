@@ -43,8 +43,9 @@ class _NotificationsTabState extends State<NotificationsTab> {
             crianca['data_nascimento'] ?? '',
           );
 
-          final vacinasAplicadas =
-              await _vacinasService.getVacinasAplicadas(crianca['id']);
+          final vacinasAplicadas = await _vacinasService.getVacinasAplicadas(
+            crianca['id'],
+          );
 
           int atrasadasOuPendentes = 0;
 
@@ -83,9 +84,7 @@ class _NotificationsTabState extends State<NotificationsTab> {
     if (_carregando) {
       return const Center(
         child: CircularProgressIndicator(
-          valueColor: AlwaysStoppedAnimation<Color>(
-            AppColors.primaryBlue,
-          ),
+          valueColor: AlwaysStoppedAnimation<Color>(AppColors.primaryBlue),
         ),
       );
     }
@@ -102,7 +101,7 @@ class _NotificationsTabState extends State<NotificationsTab> {
             ),
             const SizedBox(height: 16),
             const Text(
-              'Nenhuma criança cadastrada.',
+              'Nenhum lembrete disponível.',
               style: TextStyle(fontSize: 18, color: Colors.grey),
             ),
           ],
@@ -187,8 +186,12 @@ class _NotificationsTabState extends State<NotificationsTab> {
                       : 'Todas as vacinas em dia!',
                   style: TextStyle(
                     fontSize: 14,
-                    color: pendentes > 0 ? Colors.red.shade600 : Colors.green.shade600,
-                    fontWeight: pendentes > 0 ? FontWeight.w500 : FontWeight.normal,
+                    color: pendentes > 0
+                        ? Colors.red.shade600
+                        : Colors.green.shade600,
+                    fontWeight: pendentes > 0
+                        ? FontWeight.w500
+                        : FontWeight.normal,
                   ),
                 ),
               ),
@@ -197,9 +200,8 @@ class _NotificationsTabState extends State<NotificationsTab> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (context) => CriancaDetalhesScreen(
-                      crianca: crianca,
-                    ),
+                    builder: (context) =>
+                        CriancaDetalhesScreen(crianca: crianca),
                   ),
                 ).then((_) => _carregarDados());
               },

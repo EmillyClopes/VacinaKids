@@ -3,12 +3,12 @@ import 'package:flutter/material.dart';
 /// Utilitário centralizado para exibir mensagens (SnackBar) no app.
 /// Evita repetição de código nas telas.
 class SnackBarUtils {
-  static void showError(BuildContext context, String texto) {
+  static void showError(BuildContext context, String texto) { 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(texto),
         backgroundColor: Colors.red,
-        behavior: SnackBarBehavior.floating,
+        behavior: SnackBarBehavior.floating, 
       ),
     );
   }

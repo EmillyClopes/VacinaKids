@@ -5,7 +5,7 @@ class DateUtils {
   
   /// Converte DateTime para string no formato DD/MM/AAAA
   static String formatDate(DateTime date) {
-    return '${date.day.toString().padLeft(2, '0')}/'
+    return '${date.day.toString().padLeft(2, '0')}/' 
            '${date.month.toString().padLeft(2, '0')}/'
            '${date.year}';
   }
@@ -49,7 +49,7 @@ class DateUtils {
     }
   }
 
-  /// Exibe data para o usuário: aceita ISO (YYYY-MM-DD ou com hora) ou DD/MM/AAAA.
+  /// Exibe data para o usuário: aceita ISO DD/MM/AAAA.
   static String displayDate(String? dateStr) {
     if (dateStr == null || dateStr.isEmpty) return '';
     String s = dateStr.contains('T') ? dateStr.substring(0, dateStr.indexOf('T')) : dateStr;
@@ -197,16 +197,6 @@ class DateUtils {
     }
   }
 
-  /// Valida se a idade é suficiente para uma vacina
-  static bool hasMinimumAge(String birthDate, int requiredMonths, {int tolerance = 1}) {
-    try {
-      final ageMonths = calculateAgeInMonths(birthDate);
-      return ageMonths >= (requiredMonths - tolerance);
-    } catch (_) {
-      return false;
-    }
-  }
-
   // ==================== SELECIONADOR DE DATA (UI) ====================
 
   /// Exibe o calendário nativo de forma simplificada e retorna a data formatada
@@ -251,13 +241,6 @@ class DateUtils {
   static String getCurrentFormattedDate() {
     final now = DateTime.now();
     return formatDate(now);
-  }
-
-  /// Compara se duas datas são iguais (ignorando hora)
-  static bool isSameDate(DateTime date1, DateTime date2) {
-    return date1.year == date2.year &&
-           date1.month == date2.month &&
-           date1.day == date2.day;
   }
 
   // ==================== FUNÇÕES PRIVADAS ====================

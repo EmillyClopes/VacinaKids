@@ -23,6 +23,7 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
   List<Map<String, dynamic>> _vacinas = [];
   List<Map<String, dynamic>> _vacinasAplicadas = [];
   bool _carregando = true;
+  String _filtroAtual = 'Todas'; // Todas, Aplicadas, Pendentes, Futuras
 
   @override
   void initState() {
@@ -241,12 +242,18 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                       ),
                     ),
 
-                    // Cards de resumo
-
-                    Padding(
+                    // Cards de resumo e filtro
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(
                         children: [
+                          _buildStatCard(
+                            'Todas',
+                            _vacinas.length.toString(),
+                            AppColors.primaryBlue,
+                          ),
+                          const SizedBox(width: 8),
                           _buildStatCard(
                             'Aplicadas',
                             _vacinasAplicadas
@@ -282,7 +289,7 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                                 )
                                 .length
                                 .toString(),
-                            AppColors.info,
+                            Colors.grey.shade600,
                           ),
                         ],
                       ),
@@ -311,6 +318,11 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                             vacina['id'],
                             vacina['dose'],
                           );
+                          
+                          // Filtro condicional
+                          if (_filtroAtual == 'Aplicadas' && !aplicada) return const SizedBox.shrink();
+                          if (_filtroAtual == 'Pendentes' && !pendente) return const SizedBox.shrink();
+                          if (_filtroAtual == 'Futuras' && !futura) return const SizedBox.shrink();
 
                           // Define cor e ícone com base no status da vacina
 
@@ -362,8 +374,31 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                               subtitle: Text(
                                 '${vacina['dose']}ª dose - ${vacina['idade_meses']} meses',
                               ),
-                              trailing: aplicada
-                                  ? PopupMenuButton<String>(
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.info_outline, color: AppColors.primaryBlue),
+                                    tooltip: 'Ver detalhes',
+                                    onPressed: () {
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => VacinaDetalhesScreen(
+                                            vacina: vacina,
+                                            crianca: widget.crianca,
+                                            aplicada: aplicada,
+                                          ),
+                                        ),
+                                      ).then((atualizar) {
+                                        if (atualizar == true) {
+                                          _carregarDados();
+                                        }
+                                      });
+                                    },
+                                  ),
+                                  if (aplicada)
+                                    PopupMenuButton<String>(
                                       tooltip: 'Alterar aplicação',
                                       offset: const Offset(0, 40),
                                       shape: RoundedRectangleBorder(
@@ -448,41 +483,42 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                                         ),
                                       ],
                                     )
-                                  : (pendente
-                                        ? ElevatedButton(
-                                            onPressed: () {
-                                              Navigator.push(
-                                                context,
-                                                MaterialPageRoute(
-                                                  builder: (context) =>
-                                                      RegistrarVacinaScreen(
-                                                        criancaId: widget
-                                                            .crianca['id'],
-                                                        vacina: vacina,
-                                                        dataNascimentoCrianca:
-                                                            widget
-                                                                .crianca['data_nascimento'],
-                                                      ),
+                                  else if (pendente)
+                                    ElevatedButton(
+                                      onPressed: () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                RegistrarVacinaScreen(
+                                                  criancaId: widget
+                                                      .crianca['id'],
+                                                  vacina: vacina,
+                                                  dataNascimentoCrianca:
+                                                      widget
+                                                          .crianca['data_nascimento'],
                                                 ),
-                                              ).then((_) => _carregarDados());
-                                            },
-                                            style: ElevatedButton.styleFrom(
-                                              backgroundColor:
-                                                  AppColors.primaryBlue,
-                                              foregroundColor: Colors.white,
-                                              shape: RoundedRectangleBorder(
-                                                borderRadius:
-                                                    BorderRadius.circular(12),
-                                              ),
-                                            ),
-                                            child: const Text(
-                                              'Aplicar',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                            ),
-                                          )
-                                        : null),
+                                          ),
+                                        ).then((_) => _carregarDados());
+                                      },
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor:
+                                            AppColors.primaryBlue,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius:
+                                              BorderRadius.circular(12),
+                                        ),
+                                      ),
+                                      child: const Text(
+                                        'Aplicar',
+                                        style: TextStyle(
+                                          fontWeight: FontWeight.bold,
+                                        ),
+                                      ),
+                                    ),
+                                ],
+                              ),
                               onTap: () {
                                 Navigator.push(
                                   context,
@@ -512,32 +548,53 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
   }
 
   Widget _buildStatCard(String titulo, String valor, Color cor) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.all(12),
+    final isSelected = _filtroAtual == titulo;
+
+    return GestureDetector(
+      onTap: () {
+        setState(() {
+          _filtroAtual = titulo;
+        });
+      },
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        width: 100, // Largura fixa para ficar um card bem definido na scroll view horizontal
+        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
         decoration: BoxDecoration(
-          color: cor.withValues(alpha: 0.1),
+          color: isSelected ? cor : cor.withValues(alpha: 0.7),
           borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: cor.withValues(alpha: 0.2)),
+          border: isSelected ? Border.all(color: Colors.white, width: 2) : Border.all(color: Colors.transparent, width: 2),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: cor.withValues(alpha: 0.4),
+                    blurRadius: 8,
+                    offset: const Offset(0, 4),
+                  )
+                ]
+              : null,
         ),
         child: Column(
           children: [
             Text(
               valor,
-              style: TextStyle(
-                fontSize: 28,
+              style: const TextStyle(
+                fontSize: 24,
                 fontWeight: FontWeight.bold,
-                color: cor,
+                color: Colors.white,
               ),
             ),
             const SizedBox(height: 4),
             Text(
               titulo,
-              style: TextStyle(
-                color: cor,
+              style: const TextStyle(
+                color: Colors.white,
                 fontWeight: FontWeight.w600,
-                fontSize: 12,
+                fontSize: 13,
               ),
+              textAlign: TextAlign.center,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

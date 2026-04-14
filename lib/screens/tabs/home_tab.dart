@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../services/auth_service.dart';
 import '../../services/criancas_service.dart';
+import '../../services/vacinas_service.dart';
 import '../../utils/confirm_dialog.dart';
+import '../../utils/date_utils.dart' as app_date;
 import '../../utils/snackbar_utils.dart';
 import '../../styles/app_styles.dart';
 import '../child/add_child_screen.dart';
@@ -18,9 +20,11 @@ class HomeTab extends StatefulWidget {
 class _HomeTabState extends State<HomeTab> {
   final _authService = AuthService();
   final _criancasService = CriancasService();
+  final _vacinasService = VacinasService();
   Map<String, dynamic>? _usuario;
   List<Map<String, dynamic>> _criancas = [];
   bool _carregando = true;
+  int _totalPendencias = 0;
 
   @override
   void initState() {
@@ -36,6 +40,24 @@ class _HomeTabState extends State<HomeTab> {
       if (user != null) {
         _usuario = await _criancasService.getUsuario(user.id);
         _criancas = await _criancasService.getCriancas(user.id);
+        
+        final todasVacinas = await _vacinasService.getVacinas();
+        _totalPendencias = 0;
+
+        for (var crianca in _criancas) {
+          final idadeMeses = app_date.DateUtils.calculateAgeInMonths(crianca['data_nascimento'] ?? '');
+          final aplicadas = await _vacinasService.getVacinasAplicadas(crianca['id']);
+          
+          int pendentes = 0;
+          for (var vacina in todasVacinas) {
+            if (VacinasService.isVacinaPendente(vacina, idadeMeses, aplicadas)) {
+              pendentes++;
+            }
+          }
+          crianca['pendentes'] = pendentes;
+          _totalPendencias += pendentes;
+        }
+
         if (mounted) setState(() {});
       }
     } catch (e) {
@@ -92,11 +114,14 @@ class _HomeTabState extends State<HomeTab> {
       );
     }
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
+    return Container(
+      width: double.infinity,
+      height: double.infinity,
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
           // Header com saudação
           Row(
             children: [
@@ -147,7 +172,7 @@ class _HomeTabState extends State<HomeTab> {
 
           const SizedBox(height: 24),
 
-          // Card de resumo - APENAS CRIANÇAS
+          // Card de resumo - VACINAS PENDENTES
           Container(
             width: double.infinity,
             padding: const EdgeInsets.all(20),
@@ -163,9 +188,10 @@ class _HomeTabState extends State<HomeTab> {
               ],
             ),
             child: _buildStatCard(
-              'Crianças',
-              _criancas.length.toString(),
-              Icons.child_care,
+              'Vacinas Pendentes',
+              _totalPendencias.toString(),
+              Icons.notification_important,
+              _totalPendencias > 0 ? Colors.red.shade600 : Colors.green.shade600,
             ),
           ),
 
@@ -320,19 +346,42 @@ class _HomeTabState extends State<HomeTab> {
                         ),
                         subtitle: Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Row(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Icon(
-                                Icons.cake_outlined,
-                                size: 16,
-                                color: Colors.grey.shade600,
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.cake_outlined,
+                                    size: 16,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Text(
+                                    _formatarData(crianca['data_nascimento']),
+                                    style: TextStyle(
+                                      fontSize: 14,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                ],
                               ),
-                              const SizedBox(width: 4),
-                              Text(
-                                _formatarData(crianca['data_nascimento']),
-                                style: TextStyle(
-                                  fontSize: 14,
-                                  color: Colors.grey.shade600,
+                              const SizedBox(height: 6),
+                              Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                decoration: BoxDecoration(
+                                  color: (crianca['pendentes'] ?? 0) > 0 ? Colors.red.shade50 : Colors.green.shade50,
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                child: Text(
+                                  (crianca['pendentes'] ?? 0) > 0 
+                                      ? '${crianca['pendentes']} pendência(s)' 
+                                      : 'Sem pendências',
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: (crianca['pendentes'] ?? 0) > 0 ? Colors.red.shade700 : Colors.green.shade700,
+                                  ),
                                 ),
                               ),
                             ],
@@ -451,25 +500,29 @@ class _HomeTabState extends State<HomeTab> {
                 ),
         ],
       ),
-    );
+    ));
   }
 
-  Widget _buildStatCard(String label, String value, IconData icon) {
+  Widget _buildStatCard(String label, String value, IconData icon, Color cor) {
     return Column(
       children: [
-        Icon(icon, color: AppColors.primaryBlue, size: 32),
+        Icon(icon, color: cor, size: 38),
         const SizedBox(height: 8),
         Text(
           value,
-          style: const TextStyle(
-            fontSize: 32,
+          style: TextStyle(
+            fontSize: 36,
             fontWeight: FontWeight.bold,
-            color: AppColors.primaryBlue,
+            color: cor,
           ),
         ),
         Text(
           label,
-          style: TextStyle(fontSize: 16, color: Colors.grey.shade600),
+          style: TextStyle(
+            fontSize: 16, 
+            fontWeight: FontWeight.w600, 
+            color: Colors.grey.shade700,
+          ),
         ),
       ],
     );

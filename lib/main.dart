@@ -3,7 +3,6 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'screens/auth/login_screen.dart';
-import 'screens/auth/reset_password_screen.dart';
 import 'screens/notificacoes.dart';
 import 'styles/app_styles.dart';
 

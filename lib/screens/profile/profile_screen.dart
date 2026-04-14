@@ -32,6 +32,34 @@ class _ProfileScreenState extends State<ProfileScreen> {
     });
   }
 
+  Widget _buildTutorialStep(String titulo, String descricao) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            titulo,
+            style: GoogleFonts.nunito(
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+              color: AppColors.primaryBlue,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            descricao,
+            style: GoogleFonts.nunito(
+              fontSize: 12,
+              height: 1.6,
+              color: Colors.black87,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget infoTile(IconData icon, String label, String value) {
     return Container(
       margin: const EdgeInsets.only(bottom: 16),
@@ -212,6 +240,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     width: double.infinity,
                                     child: TextButton.icon(
                                       onPressed: () {
+                                        // o showAboutDialog já exisbe automáticamente um campo de show licenses
                                         showAboutDialog(
                                           context: context,
                                           applicationName: 'VacinaKids',
@@ -240,9 +269,68 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                 color: Colors.black87,
                                               ),
                                             ),
-                                            const SizedBox(height: 18),
+                                            const SizedBox(height: 20),
+                                            
+                                            // TUTORIAL SECTION
                                             Text(
-                                              'Funcionalidades do aplicativo',
+                                              'COMO USAR O APLICATIVO',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.primaryBlue,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 14),
+                                            
+                                            // Tutorial Item 1
+                                            _buildTutorialStep(
+                                              '1 CADASTRAR UMA CRIANÇA',
+                                              'Toque no ícone "+" na tela inicial ou vá para a aba "Crianças". '
+                                              'Preencha o nome e data de nascimento. O app calculará automaticamente a idade em meses para mostrar as vacinas adequadas.',
+                                            ),
+                                            
+                                            // Tutorial Item 2
+                                            _buildTutorialStep(
+                                              '2 REGISTRAR VACINAS APLICADAS',
+                                              'Clique na criança desejada e acesse sua carteira. '
+                                              'Toque em "Registrar" ao lado da vacina. Confirme a data de aplicação e pronto! A vacina aparecerá no histórico.',
+                                            ),
+
+                                            // Tutorial Item 3
+                                            _buildTutorialStep(
+                                              '3 VISUALIZAR INFORMAÇÕES SOBRE VACINAS',
+                                              'Na carteira de cada criança, toque no ícone de informação (i) ao lado de uma vacina para ver detalhes como descrição, idade recomendada e próximas doses.',
+                                            ),
+                                            
+                                            // Tutorial Item 4
+                                            _buildTutorialStep(
+                                              '4 VER PRÓXIMAS DOSES',
+                                              'Ao registrar uma vacina, o app sugere automaticamente quando a próxima dose deve ser aplicada com base no cronograma recomendado.',
+                                            ),
+                                            
+                                            // Tutorial Item 5
+                                            _buildTutorialStep(
+                                              '5 ACESSAR ABA LEMBRETES',
+                                              'Veja todas as crianças e quantas vacinas estão pendentes. O app envia notificações automáticas em 3 e 7 dias para te lembrar.',
+                                            ),
+                                            
+                                            // Tutorial Item 6
+                                            _buildTutorialStep(
+                                              '6 EDITAR OU REMOVER REGISTROS',
+                                              'Na carteira de cada criança, você pode editar a data de aplicação (ícone de lápis) ou remover o registro (ícone de lixo).',
+                                            ),
+                                            
+                                            // Tutorial Item 7
+                                            _buildTutorialStep(
+                                              '7 ATUALIZANDO SEU PERFIL',
+                                              'Na aba "Perfil", clique em "EDITAR PERFIL" para atualizar suas informações pessoais. As alterações são salvas automaticamente.',
+                                            ),
+                                            
+                                            const SizedBox(height: 16),
+                                            
+                                            // FEATURES SECTION
+                                            Text(
+                                              'FUNCIONALIDADES PRINCIPAIS',
                                               style: GoogleFonts.nunito(
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w800,
@@ -251,15 +339,39 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                             ),
                                             const SizedBox(height: 10),
                                             Text(
-                                              '• Cadastro de crianças\n'
-                                              '• Registro de vacinas aplicadas\n'
-                                              '• Controle de próximas doses\n'
-                                              '• Visualização do histórico vacinal\n'
-                                              '• Edição dos dados do perfil\n'
-                                              '• Organização segura das informações',
+                                              '✓ Cadastro de múltiplas crianças\n'
+                                              '✓ Registro de todas as vacinas aplicadas\n'
+                                              '✓ Cronograma automático de próximas doses\n'
+                                              '✓ Histórico completo vacinal por criança\n'
+                                              '✓ Notificações automáticas de lembretes\n'
+                                              '✓ Dados seguros armazenados em nuvem\n'
+                                              '✓ Interface simples',
                                               style: GoogleFonts.nunito(
-                                                fontSize: 14,
-                                                height: 1.6,
+                                                fontSize: 13,
+                                                height: 1.8,
+                                                color: Colors.black87,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 16),
+                                            
+                                            // TIPS SECTION
+                                            Text(
+                                              'DICAS ÚTEIS',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.w800,
+                                                color: AppColors.primaryBlue,
+                                              ),
+                                            ),
+                                            const SizedBox(height: 10),
+                                            Text(
+                                              '• Mantenha as datas de nascimento precisas para cálculos corretos\n'
+                                              '• Registre as vacinas assim que forem aplicadas\n'
+                                              '• Ative as notificações para não perder lembretes\n'
+                                              '• Consulte seu pediatra para dúvidas sobre o cronograma',
+                                              style: GoogleFonts.nunito(
+                                                fontSize: 13,
+                                                height: 1.8,
                                                 color: Colors.black87,
                                               ),
                                             ),

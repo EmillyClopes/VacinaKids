@@ -70,14 +70,6 @@ Future<void> updateDataAplicacao(String aplicacaoId, String dataAplicacaoIso) as
       .eq('id', aplicacaoId);
 }
 
-  /// Marca como não aplicada.
-  Future<void> removerAplicacao(String aplicacaoId) async {
-    await _supabase
-        .from('vacinas_aplicadas')
-        .update({'aplicada': false, 'data_aplicacao': null})
-        .eq('id', aplicacaoId);
-  }
-
   /// Exclui definitivamente o registro de aplicação do banco.
   Future<void> excluirAplicacao(String aplicacaoId) async {
     await _supabase
