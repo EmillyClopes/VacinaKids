@@ -162,6 +162,8 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
     }
   }
 
+  // ==================== BUILD ====================
+
   @override
   Widget build(BuildContext context) {
     final dataNasc = widget.crianca['data_nascimento']?.toString() ?? '';
@@ -239,6 +241,8 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                       ),
                     ),
 
+                    // Cards de resumo
+
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: Row(
@@ -284,6 +288,7 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                       ),
                     ),
 
+                    // Lista de vacinas
                     Expanded(
                       child: ListView.builder(
                         itemCount: _vacinas.length,
@@ -306,6 +311,8 @@ class _CriancaDetalhesScreenState extends State<CriancaDetalhesScreen> {
                             vacina['id'],
                             vacina['dose'],
                           );
+
+                          // Define cor e ícone com base no status da vacina
 
                           Color cor;
                           IconData icone;

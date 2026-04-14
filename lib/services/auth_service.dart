@@ -28,11 +28,28 @@ class AuthService {
     );
   }
 
-  // RECUPERAÇÃO DE SENHA
+  // RECUPERAÇÃO DE SENHA (Envia o E-mail com o código OTP)
   /// Chama a API do Supabase para enviar um e-mail de recuperação de senha.
-  /// O Supabase já possui um sistema seguro nativo para essa função.
   Future<void> recuperarSenha(String email) async {
     await supabase.auth.resetPasswordForEmail(email);
+  }
+  
+  // VERIFICAR CÓDIGO OTP
+  /// Verifica se o código de 6 dígitos que o usuário recebeu no e-mail está correto.
+  Future<AuthResponse> verificarOTP(String email, String token) async {
+    return await supabase.auth.verifyOTP(
+      type: OtpType.recovery,
+      token: token,
+      email: email,
+    );
+  }
+
+  // REDEFINIR SENHA
+  /// Redefine a senha do usuário logado (ele fica logado após validar o OTP).
+  Future<void> redefinirSenha(String novaSenha) async {
+    await supabase.auth.updateUser(
+      UserAttributes(password: novaSenha),
+    );
   }
 
   // LOGOUT

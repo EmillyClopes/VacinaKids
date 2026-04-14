@@ -62,15 +62,15 @@ class DateUtils {
   /// Calcula idade em meses a partir da data de nascimento
   static int calculateAgeInMonths(String birthDate) {
     try {
-      final birth = parseDate(birthDate);
-      final now = DateTime.now();
+      final birth = parseDate(birthDate); 
+      final now = DateTime.now(); 
       
-      int months = (now.year - birth.year) * 12 +
-                   (now.month - birth.month);
+      int months = (now.year - birth.year) * 12 + // calcula anos em meses
+                   (now.month - birth.month); // adiciona meses do ano atual
       
-      // Ajuste se ainda não fez aniversário no mês atual
+      // Ajuste: se dia atual < dia do nascimento, subtrai 1 mês
       if (now.day < birth.day) {
-        months--;
+        months--; 
       }
       
       return months;

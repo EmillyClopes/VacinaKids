@@ -70,7 +70,7 @@ Future<void> updateDataAplicacao(String aplicacaoId, String dataAplicacaoIso) as
       .eq('id', aplicacaoId);
 }
 
-  /// Marca a aplicação como não aplicada (mantém o registro).
+  /// Marca como não aplicada.
   Future<void> removerAplicacao(String aplicacaoId) async {
     await _supabase
         .from('vacinas_aplicadas')
@@ -94,24 +94,26 @@ Future<void> updateDataAplicacao(String aplicacaoId, String dataAplicacaoIso) as
     int dose,
   ) {
     return aplicadas.any(
-      (v) => v['vacina_id'] == vacinaId && v['dose'] == dose && v['aplicada'] == true,
+      (v) => v['vacina_id'] == vacinaId &&
+       v['dose'] == dose && 
+       v['aplicada'] == true,
     );
   }
 
-  static bool isVacinaPendente(
-    Map<String, dynamic> vacina,
-    int idadeMeses,
-    List<Map<String, dynamic>> aplicadas,
+  static bool isVacinaPendente( 
+    Map<String, dynamic> vacina, 
+    int idadeMeses, 
+    List<Map<String, dynamic>> aplicadas, 
   ) {
-    return vacina['idade_meses'] <= idadeMeses &&
-        !isVacinaAplicada(aplicadas, vacina['id'], vacina['dose']);
+    return vacina['idade_meses'] <= idadeMeses && // idade já passou
+        !isVacinaAplicada(aplicadas, vacina['id'], vacina['dose']); // mas ainda não aplicada
   }
 
-  static bool isVacinaFutura(Map<String, dynamic> vacina, int idadeMeses) {
+  static bool isVacinaFutura(Map<String, dynamic> vacina, int idadeMeses) { 
     return vacina['idade_meses'] > idadeMeses;
-  }
+  } 
 
-  static Map<String, dynamic>? getAplicacao(
+  static Map<String, dynamic>? getAplicacao( 
   List<Map<String, dynamic>> aplicadas,
   Map<String, dynamic> vacina,
   ) {

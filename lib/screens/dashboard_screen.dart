@@ -118,9 +118,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           gradient: AppGradients.backgroundGradient,
         ),
         child: SafeArea(
-          // Removido o IndexedStack e substituído pelo Widget da aba atual.
-          // Dessa forma, toda vez que clicamos em um botão na barra inferior,
-          // o evento de initState() roda novamente e busca os dados atuais.
           child: _tabs[_currentIndex],
         ),
       ),
