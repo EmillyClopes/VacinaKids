@@ -1,16 +1,19 @@
 # VacinaKids
 
-A new Flutter project.
+O VacinaKids é um aplicativo desenvolvido para auxiliar no controle e acompanhamento da vacinação de crianças. O objetivo do sistema é facilitar o registro, a consulta e a organização das informações relacionadas às vacinas, ajudando usuários a manterem o calendário vacinal em dia.
 
-## Getting Started
+## Funcionalidades
 
-This project is a starting point for a Flutter application.
+O sistema permite o cadastro de usuários e o gerenciamento de informações pessoais. Também possibilita o registro das vacinas aplicadas, incluindo dados como nome da vacina e data de aplicação.
 
-A few resources to get you started if this is your first Flutter project:
+Além disso, o aplicativo oferece a visualização do histórico de vacinação, permitindo acompanhar quais vacinas já foram tomadas e identificar possíveis pendências.
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+A interface foi projetada para ser simples e de fácil utilização, permitindo que os usuários acessem rapidamente as informações necessárias.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+## Tecnologias utilizadas
+
+O projeto foi desenvolvido utilizando Flutter e a linguagem Dart, sendo compatível com dispositivos Android e iOS.
+
+## Objetivo
+
+O principal objetivo do VacinaKids é contribuir para a organização do controle vacinal, reduzindo o risco de esquecimento de doses e facilitando o acompanhamento da saúde.
