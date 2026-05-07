@@ -1,0 +1,39 @@
+{
+  "flutter": {
+    "platforms": {
+      "android": {
+        "default": {
+          "projectId": "vacinakids-e",
+          "appId": "1:259800870307:android:3bf14d3c2a1bf31fa0fe16",
+          "fileOutput": "android/app/google-services.json"
+        }
+      },
+      "dart": {
+        "lib/firebase_options.dart": {
+          "projectId": "vacinakids-e",
+          "configurations": {
+            "android": "1:259800870307:android:3bf14d3c2a1bf31fa0fe16",
+            "ios": "1:259800870307:ios:853d95bd37b256c3a0fe16",
+            "macos": "1:259800870307:ios:853d95bd37b256c3a0fe16",
+            "web": "1:259800870307:web:f22719a208bc1af8a0fe16",
+            "windows": "1:259800870307:web:746ff62fa3401230a0fe16"
+          }
+        }
+      }
+    }
+  },
+  "hosting": {
+    "public": "build/web",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}

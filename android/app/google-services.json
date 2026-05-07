@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "259800870307",
+    "project_id": "vacinakids-e",
+    "storage_bucket": "vacinakids-e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:259800870307:android:3bf14d3c2a1bf31fa0fe16",
+        "android_client_info": {
+          "package_name": "com.example.VacinaKids"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBLCa8PmPs9XKtMm3IKCk8vE-c38i4_RzQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
